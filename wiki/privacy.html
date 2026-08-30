@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>개인정보 및 대화 기록 안내 | 이순명 이력서 위키</title>
+    <meta name="robots" content="noindex" />
+    <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css" />
+    <style>
+      :root {
+        color-scheme: light;
+        font-family: Pretendard, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
+        color: #111111;
+        background: #f7f7f8;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        min-height: 100dvh;
+        background: #f7f7f8;
+      }
+
+      main {
+        width: min(calc(100% - 32px), 720px);
+        margin: 0 auto;
+        padding: 24px 0 calc(24px + env(safe-area-inset-bottom));
+      }
+
+      .notice {
+        padding: 24px;
+        border: 1px solid rgba(17, 17, 17, 0.06);
+        border-radius: 16px;
+        background: #ffffff;
+      }
+
+      .back-link,
+      a {
+        color: #111111;
+        text-underline-offset: 0.16em;
+      }
+
+      .back-link {
+        display: inline-flex;
+        align-items: center;
+        min-height: 44px;
+        margin-bottom: 12px;
+        font-size: 0.82rem;
+        font-weight: 600;
+      }
+
+      h1,
+      h2,
+      p,
+      ul {
+        margin: 0;
+      }
+
+      h1 {
+        font-size: clamp(1.4rem, 6vw, 1.8rem);
+        line-height: 1.25;
+        letter-spacing: -0.04em;
+      }
+
+      .updated {
+        margin-top: 8px;
+        color: #6b7280;
+        font-size: 0.78rem;
+      }
+
+      section {
+        margin-top: 24px;
+      }
+
+      h2 {
+        margin-bottom: 8px;
+        font-size: 1rem;
+        line-height: 1.5;
+      }
+
+      p,
+      li {
+        color: #2b2b2f;
+        font-size: 0.94rem;
+        line-height: 1.7;
+      }
+
+      ul {
+        display: grid;
+        gap: 8px;
+        padding-left: 1.2rem;
+      }
+
+      .contact {
+        padding-top: 16px;
+        border-top: 1px solid rgba(17, 17, 17, 0.06);
+      }
+
+      @media (max-width: 520px) {
+        main {
+          width: min(calc(100% - 24px), 720px);
+          padding-top: 12px;
+        }
+
+        .notice {
+          padding: 16px;
+          border-radius: 12px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <a class="back-link" href="./">이력서 위키로 돌아가기</a>
+      <article class="notice">
+        <header>
+          <h1>개인정보 및 대화 기록 안내</h1>
+          <p class="updated">시행일 2026-08-30 · 현재 공개 앱 구현 기준</p>
+        </header>
+
+        <section>
+          <h2>기본 분석 정보</h2>
+          <p>
+            분석 기능이 활성화된 경우 페이지 경로, 유입 도메인, 언어, 기기 유형, 익명 세션·대화·턴 식별자,
+            답변 방식, 처리 시간, 인용 문서 식별자를 수집합니다. 익명 세션 식별자는 앱을 열 때 메모리에서 새로
+            만들며 새로고침이나 새 탭에서는 다시 생성됩니다. 쿠키나 영구 방문자 식별자는 만들지 않습니다.
+          </p>
+        </section>
+
+        <section>
+          <h2>선택적인 대화 원문</h2>
+          <p>
+            입력창 아래의 “대화 원문 저장”을 직접 켠 경우에만 질문과 최종 답변을 저장합니다. 저장 전에 이메일과
+            전화번호 같은 민감 형식을 검사하고 저장 대상에서 제외하거나 가리지만 자동 검사가 모든 개인정보를
+            식별한다고 보장하지는 않습니다. 동의 상태는 현재 앱 메모리에만 남아 새로고침하면 다시 꺼지며, 동의를
+            끄면 이후 대화 원문은 저장하지 않습니다.
+          </p>
+        </section>
+
+        <section>
+          <h2>이용 목적과 보관 기간</h2>
+          <ul>
+            <li>방문 흐름과 답변 품질 확인, 오류·남용 방지</li>
+            <li>동의한 대화 원문: 수집일부터 최대 30일</li>
+            <li>원문을 제외한 익명 이용 메타데이터: 수집일부터 최대 90일</li>
+          </ul>
+        </section>
+
+        <section>
+          <h2>저장 및 국외 처리</h2>
+          <p>
+            분석 데이터는 Cloudflare Worker와 D1을 통해 처리·저장됩니다. 답변 생성이 필요한 질문과 공개 근거는
+            NVIDIA 또는 Google Gemini API로 전송될 수 있으며, 이 과정에서 국외 사업자의 인프라를 통해 처리될 수
+            있습니다. 대화 원문 저장 동의를 거부해도 답변 생성을 위한 제공자 처리는 계속될 수 있습니다. 앱의 분석
+            저장소에는 원문 IP 주소와 전체 User-Agent 문자열을 저장하지 않습니다.
+          </p>
+        </section>
+
+        <section>
+          <h2>동의 거부와 삭제 요청</h2>
+          <p>
+            대화 원문 저장에 동의하지 않아도 질문과 답변 기능은 동일하게 사용할 수 있습니다. 저장된 대화의 삭제를
+            요청하려면 사용 시각과 대략적인 질문 내용을 함께 아래 연락처로 보내 주세요.
+          </p>
+        </section>
+
+        <section class="contact">
+          <h2>연락처</h2>
+          <p><a href="mailto:jsleemaster@gmail.com">jsleemaster@gmail.com</a></p>
+        </section>
+      </article>
+    </main>
+  </body>
+</html>

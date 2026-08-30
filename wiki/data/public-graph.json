@@ -89,6 +89,14 @@
       "project_origin": ""
     },
     {
+      "id": "source_ref:data/master/projects/evar-sticker-editor.md",
+      "kind": "source_ref",
+      "title": "data/master/projects/evar-sticker-editor.md",
+      "path": "data/master/projects/evar-sticker-editor.md",
+      "company_id": "",
+      "project_origin": ""
+    },
+    {
       "id": "document:wiki/faq/ai-workflow.md",
       "kind": "faq",
       "title": "AI 워크플로우와 문제 해결 경험",
@@ -270,13 +278,22 @@
       "representative_rank": 2
     },
     {
+      "id": "document:wiki/projects/company/evar-sticker-editor.md",
+      "kind": "project",
+      "title": "EVAR Sticker Editor",
+      "path": "wiki/projects/company/evar-sticker-editor.md",
+      "company_id": "evar",
+      "project_origin": "company",
+      "representative_rank": 3
+    },
+    {
       "id": "document:wiki/projects/company/jeondam-gate.md",
       "kind": "project",
       "title": "전담GATE 무인24",
       "path": "wiki/projects/company/jeondam-gate.md",
       "company_id": "developer-group",
       "project_origin": "company",
-      "representative_rank": 3
+      "representative_rank": 4
     },
     {
       "id": "source_ref:data/master/projects/jeondam-gate.md",
@@ -293,7 +310,7 @@
       "path": "wiki/projects/company/ifa-2023.md",
       "company_id": "developer-group",
       "project_origin": "company",
-      "representative_rank": 4
+      "representative_rank": 5
     },
     {
       "id": "source_ref:data/master/projects/ifa-2023.md",
@@ -310,7 +327,7 @@
       "path": "wiki/projects/company/yeonggwang-resort.md",
       "company_id": "developer-group",
       "project_origin": "company",
-      "representative_rank": 5
+      "representative_rank": 6
     },
     {
       "id": "source_ref:data/master/projects/yeonggwang-resort.md",
@@ -327,7 +344,7 @@
       "path": "wiki/projects/company/therapy.md",
       "company_id": "developer-group",
       "project_origin": "company",
-      "representative_rank": 6
+      "representative_rank": 7
     },
     {
       "id": "source_ref:data/master/projects/therapy.md",
@@ -344,7 +361,7 @@
       "path": "wiki/projects/company/momu-golf.md",
       "company_id": "developer-group",
       "project_origin": "company",
-      "representative_rank": 7
+      "representative_rank": 8
     },
     {
       "id": "source_ref:data/master/projects/momu-golf.md",
@@ -361,7 +378,7 @@
       "path": "wiki/projects/company/style-vending.md",
       "company_id": "developer-group",
       "project_origin": "company",
-      "representative_rank": 8
+      "representative_rank": 9
     },
     {
       "id": "source_ref:data/master/projects/style-vending.md",
@@ -529,6 +546,14 @@
     },
     {
       "from": "document:wiki/career/company/evar.md",
+      "to": "source_ref:data/master/projects/evar-sticker-editor.md",
+      "type": "references_source",
+      "strength": "hard",
+      "confidence": "EXTRACTED",
+      "source": "canonical"
+    },
+    {
+      "from": "document:wiki/career/company/evar.md",
       "to": "document:wiki/projects/company/evpay.md",
       "type": "links_to_document",
       "strength": "hard",
@@ -538,6 +563,14 @@
     {
       "from": "document:wiki/career/company/evar.md",
       "to": "document:wiki/projects/company/nova-backoffice.md",
+      "type": "links_to_document",
+      "strength": "hard",
+      "confidence": "EXTRACTED",
+      "source": "canonical"
+    },
+    {
+      "from": "document:wiki/career/company/evar.md",
+      "to": "document:wiki/projects/company/evar-sticker-editor.md",
       "type": "links_to_document",
       "strength": "hard",
       "confidence": "EXTRACTED",
@@ -776,6 +809,14 @@
       "source": "canonical"
     },
     {
+      "from": "document:wiki/projects/company/evpay.md",
+      "to": "document:wiki/projects/company/evar-sticker-editor.md",
+      "type": "links_to_document",
+      "strength": "hard",
+      "confidence": "EXTRACTED",
+      "source": "canonical"
+    },
+    {
       "from": "career_company:evar",
       "to": "document:wiki/projects/company/nova-backoffice.md",
       "type": "belongs_to_company",
@@ -810,6 +851,62 @@
     {
       "from": "document:wiki/projects/company/nova-backoffice.md",
       "to": "document:wiki/projects/company/evpay.md",
+      "type": "links_to_document",
+      "strength": "hard",
+      "confidence": "EXTRACTED",
+      "source": "canonical"
+    },
+    {
+      "from": "document:wiki/projects/company/nova-backoffice.md",
+      "to": "document:wiki/projects/company/evar-sticker-editor.md",
+      "type": "links_to_document",
+      "strength": "hard",
+      "confidence": "EXTRACTED",
+      "source": "canonical"
+    },
+    {
+      "from": "career_company:evar",
+      "to": "document:wiki/projects/company/evar-sticker-editor.md",
+      "type": "belongs_to_company",
+      "strength": "hard",
+      "confidence": "EXTRACTED",
+      "source": "canonical"
+    },
+    {
+      "from": "document:wiki/projects/company/evar-sticker-editor.md",
+      "to": "source_ref:data/master/projects/evar-sticker-editor.md",
+      "type": "references_source",
+      "strength": "hard",
+      "confidence": "EXTRACTED",
+      "source": "canonical"
+    },
+    {
+      "from": "document:wiki/projects/company/evar-sticker-editor.md",
+      "to": "source_ref:data/master/career/evar.md",
+      "type": "references_source",
+      "strength": "hard",
+      "confidence": "EXTRACTED",
+      "source": "canonical"
+    },
+    {
+      "from": "document:wiki/projects/company/evar-sticker-editor.md",
+      "to": "document:wiki/career/company/evar.md",
+      "type": "links_to_document",
+      "strength": "hard",
+      "confidence": "EXTRACTED",
+      "source": "canonical"
+    },
+    {
+      "from": "document:wiki/projects/company/evar-sticker-editor.md",
+      "to": "document:wiki/projects/company/evpay.md",
+      "type": "links_to_document",
+      "strength": "hard",
+      "confidence": "EXTRACTED",
+      "source": "canonical"
+    },
+    {
+      "from": "document:wiki/projects/company/evar-sticker-editor.md",
+      "to": "document:wiki/projects/company/nova-backoffice.md",
       "type": "links_to_document",
       "strength": "hard",
       "confidence": "EXTRACTED",

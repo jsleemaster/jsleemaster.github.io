@@ -1,6 +1,14 @@
 {
   "nodes": [
     {
+      "id": "career_company:lululab",
+      "kind": "career_company",
+      "title": "주식회사룰루랩",
+      "path": "",
+      "company_id": "lululab",
+      "project_origin": ""
+    },
+    {
       "id": "career_company:evar",
       "kind": "career_company",
       "title": "에바",
@@ -93,6 +101,38 @@
       "kind": "source_ref",
       "title": "data/master/projects/evar-sticker-editor.md",
       "path": "data/master/projects/evar-sticker-editor.md",
+      "company_id": "",
+      "project_origin": ""
+    },
+    {
+      "id": "document:wiki/career/company/lululab.md",
+      "kind": "career",
+      "title": "룰루랩에서의 역할과 임팩트",
+      "path": "wiki/career/company/lululab.md",
+      "company_id": "lululab",
+      "project_origin": ""
+    },
+    {
+      "id": "source_ref:raw/public-sources/career/lululab-source.md",
+      "kind": "source_ref",
+      "title": "raw/public-sources/career/lululab-source.md",
+      "path": "raw/public-sources/career/lululab-source.md",
+      "company_id": "",
+      "project_origin": ""
+    },
+    {
+      "id": "source_ref:data/master/career/lululab.md",
+      "kind": "source_ref",
+      "title": "data/master/career/lululab.md",
+      "path": "data/master/career/lululab.md",
+      "company_id": "",
+      "project_origin": ""
+    },
+    {
+      "id": "source_ref:data/master/projects/luluat.md",
+      "kind": "source_ref",
+      "title": "data/master/projects/luluat.md",
+      "path": "data/master/projects/luluat.md",
       "company_id": "",
       "project_origin": ""
     },
@@ -389,6 +429,15 @@
       "project_origin": ""
     },
     {
+      "id": "document:wiki/projects/company/luluat.md",
+      "kind": "project",
+      "title": "luluat",
+      "path": "wiki/projects/company/luluat.md",
+      "company_id": "lululab",
+      "project_origin": "company",
+      "representative_rank": 10
+    },
+    {
       "id": "document:virtual/personal-projects/quote-notifier",
       "kind": "project",
       "title": "오늘의 한 줄",
@@ -579,6 +628,46 @@
     {
       "from": "document:wiki/career/company/evar.md",
       "to": "document:wiki/faq/ai-workflow.md",
+      "type": "links_to_document",
+      "strength": "hard",
+      "confidence": "EXTRACTED",
+      "source": "canonical"
+    },
+    {
+      "from": "career_company:lululab",
+      "to": "document:wiki/career/company/lululab.md",
+      "type": "belongs_to_company",
+      "strength": "hard",
+      "confidence": "EXTRACTED",
+      "source": "canonical"
+    },
+    {
+      "from": "document:wiki/career/company/lululab.md",
+      "to": "source_ref:raw/public-sources/career/lululab-source.md",
+      "type": "references_source",
+      "strength": "hard",
+      "confidence": "EXTRACTED",
+      "source": "canonical"
+    },
+    {
+      "from": "document:wiki/career/company/lululab.md",
+      "to": "source_ref:data/master/career/lululab.md",
+      "type": "references_source",
+      "strength": "hard",
+      "confidence": "EXTRACTED",
+      "source": "canonical"
+    },
+    {
+      "from": "document:wiki/career/company/lululab.md",
+      "to": "source_ref:data/master/projects/luluat.md",
+      "type": "references_source",
+      "strength": "hard",
+      "confidence": "EXTRACTED",
+      "source": "canonical"
+    },
+    {
+      "from": "document:wiki/career/company/lululab.md",
+      "to": "document:wiki/projects/company/luluat.md",
       "type": "links_to_document",
       "strength": "hard",
       "confidence": "EXTRACTED",
@@ -1339,6 +1428,38 @@
     {
       "from": "document:wiki/projects/company/style-vending.md",
       "to": "document:wiki/projects/company/momu-golf.md",
+      "type": "links_to_document",
+      "strength": "hard",
+      "confidence": "EXTRACTED",
+      "source": "canonical"
+    },
+    {
+      "from": "career_company:lululab",
+      "to": "document:wiki/projects/company/luluat.md",
+      "type": "belongs_to_company",
+      "strength": "hard",
+      "confidence": "EXTRACTED",
+      "source": "canonical"
+    },
+    {
+      "from": "document:wiki/projects/company/luluat.md",
+      "to": "source_ref:data/master/projects/luluat.md",
+      "type": "references_source",
+      "strength": "hard",
+      "confidence": "EXTRACTED",
+      "source": "canonical"
+    },
+    {
+      "from": "document:wiki/projects/company/luluat.md",
+      "to": "source_ref:data/master/career/lululab.md",
+      "type": "references_source",
+      "strength": "hard",
+      "confidence": "EXTRACTED",
+      "source": "canonical"
+    },
+    {
+      "from": "document:wiki/projects/company/luluat.md",
+      "to": "document:wiki/career/company/lululab.md",
       "type": "links_to_document",
       "strength": "hard",
       "confidence": "EXTRACTED",

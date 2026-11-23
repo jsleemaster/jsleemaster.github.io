@@ -1,8 +1,9 @@
 {
-  "published_at": "2026-08-30T11:19:44.229Z",
+  "published_at": "2026-11-23T09:54:14.486Z",
   "wiki_documents": [
     "wiki/career/company/developer-group.md",
     "wiki/career/company/evar.md",
+    "wiki/career/company/lululab.md",
     "wiki/decisions/source-of-truth.md",
     "wiki/faq/ai-workflow.md",
     "wiki/faq/hiring-overview.md",
@@ -18,6 +19,7 @@
   "raw_documents": [
     "raw/public-sources/career/developer-group-source.md",
     "raw/public-sources/career/evar-source.md",
+    "raw/public-sources/career/lululab-source.md",
     "raw/public-sources/profile/ai-workflow-source.md",
     "raw/public-sources/profile/resume-summary.md",
     "raw/public-sources/projects/drink-up-source.md",
@@ -31,6 +33,7 @@
     "raw/obsidian/repo-seed/profile/obsidian-writing-space.md",
     "raw/public-sources/career/developer-group-source.md",
     "raw/public-sources/career/evar-source.md",
+    "raw/public-sources/career/lululab-source.md",
     "raw/public-sources/profile/ai-workflow-source.md",
     "raw/public-sources/profile/resume-summary.md",
     "raw/public-sources/projects/drink-up-source.md",
@@ -38,10 +41,10 @@
     "raw/public-sources/projects/today-review-source.md"
   ],
   "replaced_source_documents": [],
-  "document_count": 13,
-  "career_project_count": 9,
+  "document_count": 14,
+  "career_project_count": 10,
   "personal_project_count": 2,
-  "raw_source_count": 7,
+  "raw_source_count": 8,
   "obsidian_source_count": 1,
-  "effective_source_count": 8
+  "effective_source_count": 9
 }

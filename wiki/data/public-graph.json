@@ -478,6 +478,41 @@
       "path": "https://github.com/jsleemaster/cltree",
       "company_id": "",
       "project_origin": ""
+    },
+    {
+      "id": "document:virtual/personal-projects/pangpang-box",
+      "kind": "project",
+      "title": "팡팡상자",
+      "path": "virtual/personal-projects/pangpang-box",
+      "company_id": "",
+      "project_origin": "personal",
+      "representative_rank": 10
+    },
+    {
+      "id": "source_ref:https://pangpang-box.vercel.app",
+      "kind": "source_ref",
+      "title": "https://pangpang-box.vercel.app",
+      "path": "https://pangpang-box.vercel.app",
+      "company_id": "",
+      "project_origin": ""
+    },
+    {
+      "id": "document:virtual/personal-projects/halrae-mallae",
+      "kind": "project",
+      "title": "할래말래",
+      "path": "virtual/personal-projects/halrae-mallae",
+      "company_id": "",
+      "project_origin": "personal",
+      "representative_rank": 11
+    },
+    {
+      "id": "document:virtual/personal-projects/my-myeongdang",
+      "kind": "project",
+      "title": "마이명당",
+      "path": "virtual/personal-projects/my-myeongdang",
+      "company_id": "",
+      "project_origin": "personal",
+      "representative_rank": 12
     }
   ],
   "edges": [
@@ -1492,6 +1527,38 @@
     {
       "from": "document:virtual/personal-projects/cltree",
       "to": "source_ref:https://github.com/jsleemaster/cltree",
+      "type": "references_source",
+      "strength": "hard",
+      "confidence": "EXTRACTED",
+      "source": "canonical"
+    },
+    {
+      "from": "document:virtual/personal-projects/pangpang-box",
+      "to": "source_ref:data/master/personal_projects.yaml",
+      "type": "references_source",
+      "strength": "hard",
+      "confidence": "EXTRACTED",
+      "source": "canonical"
+    },
+    {
+      "from": "document:virtual/personal-projects/pangpang-box",
+      "to": "source_ref:https://pangpang-box.vercel.app",
+      "type": "references_source",
+      "strength": "hard",
+      "confidence": "EXTRACTED",
+      "source": "canonical"
+    },
+    {
+      "from": "document:virtual/personal-projects/halrae-mallae",
+      "to": "source_ref:data/master/personal_projects.yaml",
+      "type": "references_source",
+      "strength": "hard",
+      "confidence": "EXTRACTED",
+      "source": "canonical"
+    },
+    {
+      "from": "document:virtual/personal-projects/my-myeongdang",
+      "to": "source_ref:data/master/personal_projects.yaml",
       "type": "references_source",
       "strength": "hard",
       "confidence": "EXTRACTED",

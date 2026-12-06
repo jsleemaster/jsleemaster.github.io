@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-11-26T14:46:48.348Z",
+  "generated_at": "2026-12-06T02:26:25.788Z",
   "vaults": [
     {
       "name": "repo-seed",
@@ -10,10 +10,10 @@
     },
     {
       "name": "external",
-      "source": "auto_discovered",
+      "source": "unresolved",
       "vault_exists": false,
       "exists": false,
-      "reason": "no_auto_discovered_vault"
+      "reason": "missing_env"
     }
   ]
 }

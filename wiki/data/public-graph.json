@@ -177,6 +177,14 @@
       "project_origin": ""
     },
     {
+      "id": "source_ref:wiki/career/company/lululab.md",
+      "kind": "source_ref",
+      "title": "wiki/career/company/lululab.md",
+      "path": "wiki/career/company/lululab.md",
+      "company_id": "",
+      "project_origin": ""
+    },
+    {
       "id": "source_ref:wiki/career/company/evar.md",
       "kind": "source_ref",
       "title": "wiki/career/company/evar.md",
@@ -751,6 +759,14 @@
     {
       "from": "document:wiki/faq/hiring-overview.md",
       "to": "source_ref:wiki/faq/ai-workflow.md",
+      "type": "references_source",
+      "strength": "hard",
+      "confidence": "EXTRACTED",
+      "source": "canonical"
+    },
+    {
+      "from": "document:wiki/faq/hiring-overview.md",
+      "to": "source_ref:wiki/career/company/lululab.md",
       "type": "references_source",
       "strength": "hard",
       "confidence": "EXTRACTED",

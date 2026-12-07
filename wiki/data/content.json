@@ -1,5 +1,5 @@
 {
-  "publishedAt": "2026-12-07T05:59:59.556Z",
+  "publishedAt": "2026-12-07T11:43:42.637Z",
   "hero": {
     "name": "",
     "namePrivate": {
@@ -654,8 +654,8 @@
       "folderId": "projects",
       "kind": "project",
       "title": "IFA 2023",
-      "subtitle": "디벨로퍼그룹 · IFA 2023는 디벨로퍼그룹에서 진행한 삼성 독일 경품 이벤트입니다. 디벨로퍼그룹에서 풀스택 개발자로 참여했습니다. 핵심 임팩트는 16만명 방문자입니다. 주요 스택은 N…",
-      "body": "IFA 2023는 디벨로퍼그룹에서 진행한 삼성 독일 경품 이벤트입니다.\n\n디벨로퍼그룹에서 풀스택 개발자로 참여했습니다. 핵심 임팩트는 16만명 방문자입니다. 주요 스택은 Next.js, TypeScript입니다.\n\n## 📋 프로젝트 개요\n\n## 🏆 성과\n\n### 📊 총 방문자 약 **16만명** 달성\n\n## ⭐ 주요 기능\n\n### 📱 관리자 대시보드\n- **ApexChart.js** 활용한 참여 및 방문자 추이 시각화\n- 5초 간격 데이터 조회 → 테이블 데이터 리렌더링\n- 실시간 모니터링 시스템\n\n### 📷 QR 코드 시스템\n- **html5-qrcode** 활용 QR 리더 개발\n- 카메라 촬영 시 QR코드 params를 담고 페이지 이동 후 검증\n\n### 📊 데이터 관리\n- **tanstack-table** 활용 테이블 컴포넌트\n- PageChange, ExcelDownload(react-csv) 기능 개발\n\n### 🔄 중복 참여 방지\n- **React-cookie, zustand** 활용\n- zustand persist를 이용한 localStorage 저장 후 체크\n\n## 🛠 기술적 구현\n\n### 이벤트 당첨 로직\n- 서버 사이드 당첨 확률 계산\n- 일별/시간별 경품 수량 관리\n- 실시간 재고 동기화\n\n### 모바일 QR 당첨 페이지\n```\nCongratulations!\nYou've won Tombola Ticket!\n\n• QR 코드 제시로 경품 수령\n• 당일 교환 가능\n• 교환 장소 안내 (지도 포함)\n```\n\n## 🔧 트러블슈팅\n\n### 삼성 브라우저 다크모드 이슈\n- **문제**: 삼성 브라우저에서 다크모드가 적용되어 버튼이 보이지 않는 사이드 이펙트 발생\n- **시도**:\n  1. metadata에 themeColor, colorScheme \"only light\" 추가\n  2. window.matchMedia를 활용 dark모드 감지\n- **해결**: 삼성 브라우저 자체에서 수년간 대응하지 않는 것으로 확인되어 **고객사와 협의 후 디자인 변경**\n\n### 프론트-백엔드 시간대 이슈\n- **문제**: 현지 시간으로 인한 당첨 로직 오류\n- **해결**: **dayjs plugin utc, timezone**을 활용하여 독일 시간으로 통일\n\n## 💡 성과 및 배운점\n\n- **대규모 트래픽 대응**: 16만명 방문자 무장애 서비스\n- **글로벌 서비스 경험**: 시간대 처리, 다국어 대응\n- **실시간 모니터링**: 대시보드를 통한 즉각적인 현황 파악\n- **크로스 브라우저 대응**: 다양한 브라우저 환경에서의 문제 해결 경험",
+      "subtitle": "디벨로퍼그룹 · IFA 2023은 디벨로퍼그룹에서 진행한 삼성 독일 경품 이벤트입니다. 디벨로퍼그룹에서 풀스택 개발자로 참여했습니다. 핵심 임팩트는 16만명 방문자입니다. 주요 스택은 N…",
+      "body": "IFA 2023은 디벨로퍼그룹에서 진행한 삼성 독일 경품 이벤트입니다.\n\n디벨로퍼그룹에서 풀스택 개발자로 참여했습니다. 핵심 임팩트는 16만명 방문자입니다. 주요 스택은 Next.js, TypeScript입니다.\n\n## 📋 프로젝트 개요\n\n## 🏆 성과\n\n### 📊 총 방문자 약 **16만명** 달성\n\n## ⭐ 주요 기능\n\n### 📱 관리자 대시보드\n- **ApexChart.js** 활용한 참여 및 방문자 추이 시각화\n- 5초 간격 데이터 조회 → 테이블 데이터 리렌더링\n- 실시간 모니터링 시스템\n\n### 📷 QR 코드 시스템\n- **html5-qrcode** 활용 QR 리더 개발\n- 카메라 촬영 시 QR코드 params를 담고 페이지 이동 후 검증\n\n### 📊 데이터 관리\n- **tanstack-table** 활용 테이블 컴포넌트\n- PageChange, ExcelDownload(react-csv) 기능 개발\n\n### 🔄 중복 참여 방지\n- **React-cookie, zustand** 활용\n- zustand persist를 이용한 localStorage 저장 후 체크\n\n## 🛠 기술적 구현\n\n### 이벤트 당첨 로직\n- 서버 사이드 당첨 확률 계산\n- 일별/시간별 경품 수량 관리\n- 실시간 재고 동기화\n\n### 모바일 QR 당첨 페이지\n```\nCongratulations!\nYou've won Tombola Ticket!\n\n• QR 코드 제시로 경품 수령\n• 당일 교환 가능\n• 교환 장소 안내 (지도 포함)\n```\n\n## 🔧 트러블슈팅\n\n### 삼성 브라우저 다크모드 이슈\n- **문제**: 삼성 브라우저에서 다크모드가 적용되어 버튼이 보이지 않는 사이드 이펙트 발생\n- **시도**:\n  1. metadata에 themeColor, colorScheme \"only light\" 추가\n  2. window.matchMedia를 활용 dark모드 감지\n- **해결**: 삼성 브라우저 자체에서 수년간 대응하지 않는 것으로 확인되어 **고객사와 협의 후 디자인 변경**\n\n### 프론트-백엔드 시간대 이슈\n- **문제**: 현지 시간으로 인한 당첨 로직 오류\n- **해결**: **dayjs plugin utc, timezone**을 활용하여 독일 시간으로 통일\n\n## 💡 성과 및 배운점\n\n- **대규모 트래픽 대응**: 16만명 방문자 무장애 서비스\n- **글로벌 서비스 경험**: 시간대 처리, 다국어 대응\n- **실시간 모니터링**: 대시보드를 통한 즉각적인 현황 파악\n- **크로스 브라우저 대응**: 다양한 브라우저 환경에서의 문제 해결 경험",
       "prompt": "IFA 2023에서 해결한 문제와 역할, 결과를 설명해 주세요",
       "tags": [
         "project",
@@ -852,7 +852,7 @@
       "kind": "project",
       "title": "오늘의 한 줄",
       "subtitle": "명언 알림과 다국어/즐겨찾기 기능을 제공하는 모바일 앱",
-      "body": "오늘의 한 줄는 명언 알림과 다국어/즐겨찾기 기능을 제공하는 모바일 앱입니다.\n\n2025 ~ 현재 동안 운영한 개인 프로젝트입니다. 핵심 임팩트는 콘텐츠 자동 수집/알림 파이프라인 구성입니다. 주요 스택은 Flutter, Dart, Supabase, Firebase Cloud Messaging입니다.\n\n공개 링크\n- Web: https://user-web-jade.vercel.app",
+      "body": "오늘의 한 줄은 명언 알림과 다국어/즐겨찾기 기능을 제공하는 모바일 앱입니다.\n\n2025 ~ 현재 동안 운영한 개인 프로젝트입니다. 핵심 임팩트는 콘텐츠 자동 수집/알림 파이프라인 구성입니다. 주요 스택은 Flutter, Dart, Supabase, Firebase Cloud Messaging입니다.\n\n공개 링크\n- Web: https://user-web-jade.vercel.app",
       "prompt": "오늘의 한 줄 프로젝트를 중심으로 역할과 임팩트를 설명해 주세요",
       "tags": [
         "Flutter",
@@ -1808,8 +1808,8 @@
         "TypeScript"
       ],
       "updated_at": "2026-12-07",
-      "excerpt": "IFA 2023는 디벨로퍼그룹에서 진행한 삼성 독일 경품 이벤트입니다. 디벨로퍼그룹에서 풀스택 개발자로 참여했습니다. 핵심 임팩트는 16만명 방문자입니다. 주요 스택은 Next.js, TypeScript입니다. - **ApexChart.js** 활용한 참여 및 방문자 추이 시각화 - 5초 간격 데이터 조회 → 테이블 데…",
-      "body": "IFA 2023는 디벨로퍼그룹에서 진행한 삼성 독일 경품 이벤트입니다.\n\n디벨로퍼그룹에서 풀스택 개발자로 참여했습니다. 핵심 임팩트는 16만명 방문자입니다. 주요 스택은 Next.js, TypeScript입니다.\n\n## 📋 프로젝트 개요\n\n## 🏆 성과\n\n### 📊 총 방문자 약 **16만명** 달성\n\n## ⭐ 주요 기능\n\n### 📱 관리자 대시보드\n- **ApexChart.js** 활용한 참여 및 방문자 추이 시각화\n- 5초 간격 데이터 조회 → 테이블 데이터 리렌더링\n- 실시간 모니터링 시스템\n\n### 📷 QR 코드 시스템\n- **html5-qrcode** 활용 QR 리더 개발\n- 카메라 촬영 시 QR코드 params를 담고 페이지 이동 후 검증\n\n### 📊 데이터 관리\n- **tanstack-table** 활용 테이블 컴포넌트\n- PageChange, ExcelDownload(react-csv) 기능 개발\n\n### 🔄 중복 참여 방지\n- **React-cookie, zustand** 활용\n- zustand persist를 이용한 localStorage 저장 후 체크\n\n## 🛠 기술적 구현\n\n### 이벤트 당첨 로직\n- 서버 사이드 당첨 확률 계산\n- 일별/시간별 경품 수량 관리\n- 실시간 재고 동기화\n\n### 모바일 QR 당첨 페이지\n```\nCongratulations!\nYou've won Tombola Ticket!\n\n• QR 코드 제시로 경품 수령\n• 당일 교환 가능\n• 교환 장소 안내 (지도 포함)\n```\n\n## 🔧 트러블슈팅\n\n### 삼성 브라우저 다크모드 이슈\n- **문제**: 삼성 브라우저에서 다크모드가 적용되어 버튼이 보이지 않는 사이드 이펙트 발생\n- **시도**:\n  1. metadata에 themeColor, colorScheme \"only light\" 추가\n  2. window.matchMedia를 활용 dark모드 감지\n- **해결**: 삼성 브라우저 자체에서 수년간 대응하지 않는 것으로 확인되어 **고객사와 협의 후 디자인 변경**\n\n### 프론트-백엔드 시간대 이슈\n- **문제**: 현지 시간으로 인한 당첨 로직 오류\n- **해결**: **dayjs plugin utc, timezone**을 활용하여 독일 시간으로 통일\n\n## 💡 성과 및 배운점\n\n- **대규모 트래픽 대응**: 16만명 방문자 무장애 서비스\n- **글로벌 서비스 경험**: 시간대 처리, 다국어 대응\n- **실시간 모니터링**: 대시보드를 통한 즉각적인 현황 파악\n- **크로스 브라우저 대응**: 다양한 브라우저 환경에서의 문제 해결 경험",
+      "excerpt": "IFA 2023은 디벨로퍼그룹에서 진행한 삼성 독일 경품 이벤트입니다. 디벨로퍼그룹에서 풀스택 개발자로 참여했습니다. 핵심 임팩트는 16만명 방문자입니다. 주요 스택은 Next.js, TypeScript입니다. - **ApexChart.js** 활용한 참여 및 방문자 추이 시각화 - 5초 간격 데이터 조회 → 테이블 데…",
+      "body": "IFA 2023은 디벨로퍼그룹에서 진행한 삼성 독일 경품 이벤트입니다.\n\n디벨로퍼그룹에서 풀스택 개발자로 참여했습니다. 핵심 임팩트는 16만명 방문자입니다. 주요 스택은 Next.js, TypeScript입니다.\n\n## 📋 프로젝트 개요\n\n## 🏆 성과\n\n### 📊 총 방문자 약 **16만명** 달성\n\n## ⭐ 주요 기능\n\n### 📱 관리자 대시보드\n- **ApexChart.js** 활용한 참여 및 방문자 추이 시각화\n- 5초 간격 데이터 조회 → 테이블 데이터 리렌더링\n- 실시간 모니터링 시스템\n\n### 📷 QR 코드 시스템\n- **html5-qrcode** 활용 QR 리더 개발\n- 카메라 촬영 시 QR코드 params를 담고 페이지 이동 후 검증\n\n### 📊 데이터 관리\n- **tanstack-table** 활용 테이블 컴포넌트\n- PageChange, ExcelDownload(react-csv) 기능 개발\n\n### 🔄 중복 참여 방지\n- **React-cookie, zustand** 활용\n- zustand persist를 이용한 localStorage 저장 후 체크\n\n## 🛠 기술적 구현\n\n### 이벤트 당첨 로직\n- 서버 사이드 당첨 확률 계산\n- 일별/시간별 경품 수량 관리\n- 실시간 재고 동기화\n\n### 모바일 QR 당첨 페이지\n```\nCongratulations!\nYou've won Tombola Ticket!\n\n• QR 코드 제시로 경품 수령\n• 당일 교환 가능\n• 교환 장소 안내 (지도 포함)\n```\n\n## 🔧 트러블슈팅\n\n### 삼성 브라우저 다크모드 이슈\n- **문제**: 삼성 브라우저에서 다크모드가 적용되어 버튼이 보이지 않는 사이드 이펙트 발생\n- **시도**:\n  1. metadata에 themeColor, colorScheme \"only light\" 추가\n  2. window.matchMedia를 활용 dark모드 감지\n- **해결**: 삼성 브라우저 자체에서 수년간 대응하지 않는 것으로 확인되어 **고객사와 협의 후 디자인 변경**\n\n### 프론트-백엔드 시간대 이슈\n- **문제**: 현지 시간으로 인한 당첨 로직 오류\n- **해결**: **dayjs plugin utc, timezone**을 활용하여 독일 시간으로 통일\n\n## 💡 성과 및 배운점\n\n- **대규모 트래픽 대응**: 16만명 방문자 무장애 서비스\n- **글로벌 서비스 경험**: 시간대 처리, 다국어 대응\n- **실시간 모니터링**: 대시보드를 통한 즉각적인 현황 파악\n- **크로스 브라우저 대응**: 다양한 브라우저 환경에서의 문제 해결 경험",
       "source_refs": [
         "data/master/projects/ifa-2023.md",
         "data/master/career/developer-group.md"
@@ -2332,8 +2332,8 @@
         "Firebase Cloud Messaging"
       ],
       "updated_at": "2026-12-07",
-      "excerpt": "오늘의 한 줄는 명언 알림과 다국어/즐겨찾기 기능을 제공하는 모바일 앱입니다. 2025 ~ 현재 동안 운영한 개인 프로젝트입니다. 핵심 임팩트는 콘텐츠 자동 수집/알림 파이프라인 구성입니다. 주요 스택은 Flutter, Dart, Supabase, Firebase Cloud Messaging입니다. 공개 링크 - Web…",
-      "body": "오늘의 한 줄는 명언 알림과 다국어/즐겨찾기 기능을 제공하는 모바일 앱입니다.\n\n2025 ~ 현재 동안 운영한 개인 프로젝트입니다. 핵심 임팩트는 콘텐츠 자동 수집/알림 파이프라인 구성입니다. 주요 스택은 Flutter, Dart, Supabase, Firebase Cloud Messaging입니다.\n\n공개 링크\n- Web: https://user-web-jade.vercel.app",
+      "excerpt": "오늘의 한 줄은 명언 알림과 다국어/즐겨찾기 기능을 제공하는 모바일 앱입니다. 2025 ~ 현재 동안 운영한 개인 프로젝트입니다. 핵심 임팩트는 콘텐츠 자동 수집/알림 파이프라인 구성입니다. 주요 스택은 Flutter, Dart, Supabase, Firebase Cloud Messaging입니다. 공개 링크 - Web…",
+      "body": "오늘의 한 줄은 명언 알림과 다국어/즐겨찾기 기능을 제공하는 모바일 앱입니다.\n\n2025 ~ 현재 동안 운영한 개인 프로젝트입니다. 핵심 임팩트는 콘텐츠 자동 수집/알림 파이프라인 구성입니다. 주요 스택은 Flutter, Dart, Supabase, Firebase Cloud Messaging입니다.\n\n공개 링크\n- Web: https://user-web-jade.vercel.app",
       "source_refs": [
         "data/master/personal_projects.yaml",
         "https://user-web-jade.vercel.app"
@@ -2440,8 +2440,8 @@
         "TDS Mobile"
       ],
       "updated_at": "2026-12-07",
-      "excerpt": "마이명당는 사주 풀이와 유료 상세 리포트를 제공하는 미니앱 (토스 앱인토스 프로젝트)입니다. 2026.07 ~ 현재 동안 운영한 개인 프로젝트입니다. 핵심 임팩트는 토스 인앱결제 연동, 결제 완료와 리포트 지급을 분리해 미전달과 중복 결제 방지입니다. 주요 스택은 React, TypeScript, Vite, TDS Mo…",
-      "body": "마이명당는 사주 풀이와 유료 상세 리포트를 제공하는 미니앱 (토스 앱인토스 프로젝트)입니다.\n\n2026.07 ~ 현재 동안 운영한 개인 프로젝트입니다. 핵심 임팩트는 토스 인앱결제 연동, 결제 완료와 리포트 지급을 분리해 미전달과 중복 결제 방지입니다. 주요 스택은 React, TypeScript, Vite, TDS Mobile입니다.",
+      "excerpt": "마이명당은 사주 풀이와 유료 상세 리포트를 제공하는 미니앱 (토스 앱인토스 프로젝트)입니다. 2026.07 ~ 현재 동안 운영한 개인 프로젝트입니다. 핵심 임팩트는 토스 인앱결제 연동, 결제 완료와 리포트 지급을 분리해 미전달과 중복 결제 방지입니다. 주요 스택은 React, TypeScript, Vite, TDS Mo…",
+      "body": "마이명당은 사주 풀이와 유료 상세 리포트를 제공하는 미니앱 (토스 앱인토스 프로젝트)입니다.\n\n2026.07 ~ 현재 동안 운영한 개인 프로젝트입니다. 핵심 임팩트는 토스 인앱결제 연동, 결제 완료와 리포트 지급을 분리해 미전달과 중복 결제 방지입니다. 주요 스택은 React, TypeScript, Vite, TDS Mobile입니다.",
       "source_refs": [
         "data/master/personal_projects.yaml"
       ],
@@ -4251,7 +4251,7 @@
         "Next.js",
         "TypeScript"
       ],
-      "text": "IFA 2023는 디벨로퍼그룹에서 진행한 삼성 독일 경품 이벤트입니다. 디벨로퍼그룹에서 풀스택 개발자로 참여했습니다. 핵심 임팩트는 16만명 방문자입니다. 주요 스택은 Next.js, TypeScript입니다. **ApexChart.js** 활용한 참여 및 방문자 추이 시각화 5초 간격 데이터 조회 → 테이블 데이터 리렌더링 실시간 모니터링 시스템 **html5-qrcode** 활용 QR 리더 개발 카메라 촬영 시 QR코드 params를 담고 페이지 이동 후 검증 **tanstack-table** 활용 테이블 컴포넌트 PageChange, ExcelDownload(react-csv) 기능 개발 **React-cookie, zustand** 활용 zustand persist를 이용한 localStorage 저장 후 체크 서버 사이드 당첨 확률 계산 일별/시간별 경품 수량 관리 실시간 재고 동기화 **문제**: 삼성 브라우저에서 다크모드가 적용되어 버튼이 보이지 않는 사이드 이펙트 발생 **시도**: 1. metadata에 themeColor, colorScheme \"only light\" 추가 2. window.matchMedia를 활용 dark모드 감지 **해결**: 삼성 브라우저 자체에서 수년간 대응하지 않는 것으로 확인되어 **고객사와 협의 후 디자인 변경** **문제**: 현지 시간으로 인한 당첨 로직 오류 **해결**: **dayjs plugin utc, timezone**을 활용하여 독일 시간으로 통일 **대규모 트래픽 대응**: 16만명 방문자 무장애 서비스 **글로벌 서비스 경험**: 시간대 처리, 다국어 대응 **실시간 모니터링**: 대시보드를 통한 즉각적인 현황 파악 **크로스 브라우저 대응**: 다양한 브라우저 환경에서의 문제 해결 경험",
+      "text": "IFA 2023은 디벨로퍼그룹에서 진행한 삼성 독일 경품 이벤트입니다. 디벨로퍼그룹에서 풀스택 개발자로 참여했습니다. 핵심 임팩트는 16만명 방문자입니다. 주요 스택은 Next.js, TypeScript입니다. **ApexChart.js** 활용한 참여 및 방문자 추이 시각화 5초 간격 데이터 조회 → 테이블 데이터 리렌더링 실시간 모니터링 시스템 **html5-qrcode** 활용 QR 리더 개발 카메라 촬영 시 QR코드 params를 담고 페이지 이동 후 검증 **tanstack-table** 활용 테이블 컴포넌트 PageChange, ExcelDownload(react-csv) 기능 개발 **React-cookie, zustand** 활용 zustand persist를 이용한 localStorage 저장 후 체크 서버 사이드 당첨 확률 계산 일별/시간별 경품 수량 관리 실시간 재고 동기화 **문제**: 삼성 브라우저에서 다크모드가 적용되어 버튼이 보이지 않는 사이드 이펙트 발생 **시도**: 1. metadata에 themeColor, colorScheme \"only light\" 추가 2. window.matchMedia를 활용 dark모드 감지 **해결**: 삼성 브라우저 자체에서 수년간 대응하지 않는 것으로 확인되어 **고객사와 협의 후 디자인 변경** **문제**: 현지 시간으로 인한 당첨 로직 오류 **해결**: **dayjs plugin utc, timezone**을 활용하여 독일 시간으로 통일 **대규모 트래픽 대응**: 16만명 방문자 무장애 서비스 **글로벌 서비스 경험**: 시간대 처리, 다국어 대응 **실시간 모니터링**: 대시보드를 통한 즉각적인 현황 파악 **크로스 브라우저 대응**: 다양한 브라우저 환경에서의 문제 해결 경험",
       "layer": "derived"
     },
     {
@@ -4350,7 +4350,7 @@
         "Supabase",
         "Firebase Cloud Messaging"
       ],
-      "text": "오늘의 한 줄는 명언 알림과 다국어/즐겨찾기 기능을 제공하는 모바일 앱입니다. 2025 ~ 현재 동안 운영한 개인 프로젝트입니다. 핵심 임팩트는 콘텐츠 자동 수집/알림 파이프라인 구성입니다. 주요 스택은 Flutter, Dart, Supabase, Firebase Cloud Messaging입니다. 공개 링크 Web: https://user-web-jade.vercel.app",
+      "text": "오늘의 한 줄은 명언 알림과 다국어/즐겨찾기 기능을 제공하는 모바일 앱입니다. 2025 ~ 현재 동안 운영한 개인 프로젝트입니다. 핵심 임팩트는 콘텐츠 자동 수집/알림 파이프라인 구성입니다. 주요 스택은 Flutter, Dart, Supabase, Firebase Cloud Messaging입니다. 공개 링크 Web: https://user-web-jade.vercel.app",
       "layer": "derived"
     },
     {
@@ -4411,7 +4411,7 @@
         "Vite",
         "TDS Mobile"
       ],
-      "text": "마이명당는 사주 풀이와 유료 상세 리포트를 제공하는 미니앱 (토스 앱인토스 프로젝트)입니다. 2026.07 ~ 현재 동안 운영한 개인 프로젝트입니다. 핵심 임팩트는 토스 인앱결제 연동, 결제 완료와 리포트 지급을 분리해 미전달과 중복 결제 방지입니다. 주요 스택은 React, TypeScript, Vite, TDS Mobile입니다.",
+      "text": "마이명당은 사주 풀이와 유료 상세 리포트를 제공하는 미니앱 (토스 앱인토스 프로젝트)입니다. 2026.07 ~ 현재 동안 운영한 개인 프로젝트입니다. 핵심 임팩트는 토스 인앱결제 연동, 결제 완료와 리포트 지급을 분리해 미전달과 중복 결제 방지입니다. 주요 스택은 React, TypeScript, Vite, TDS Mobile입니다.",
       "layer": "derived"
     }
   ],

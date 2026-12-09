@@ -5,8 +5,6 @@ const path = require('path');
 
 const DEFAULT_PATHS = [
   'README.md',
-  'resume/index.html',
-  'job-templates',
   'wiki/data/content.json',
   'wiki/data/public-graph.json',
   'wiki/data/search-index.json',

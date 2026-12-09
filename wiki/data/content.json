@@ -1,5 +1,5 @@
 {
-  "publishedAt": "2026-12-09T05:18:09.952Z",
+  "publishedAt": "2026-12-09T12:44:09.539Z",
   "hero": {
     "name": "",
     "namePrivate": {
@@ -971,92 +971,6 @@
       "slug": "projects/personal/pangpang-box",
       "project_origin": "personal",
       "groupLabel": "개인 프로젝트"
-    }
-  ],
-  "hiddenOperationalDocs": [
-    {
-      "title": "공개 프로필의 단일 원본을 Git으로 유지한 이유",
-      "path": "wiki/decisions/source-of-truth.md",
-      "kind": "decision",
-      "layer": "wiki"
-    },
-    {
-      "title": "공개 프로필 위키 인덱스",
-      "path": "wiki/index.md",
-      "kind": "wiki",
-      "layer": "wiki"
-    },
-    {
-      "title": "공개 위키 운영 로그",
-      "path": "wiki/log.md",
-      "kind": "timeline",
-      "layer": "wiki"
-    },
-    {
-      "title": "Obsidian을 공개 프로필 작성 공간으로 두는 이유",
-      "path": "wiki/profile/obsidian-writing-space.md",
-      "kind": "profile",
-      "layer": "wiki"
-    },
-    {
-      "title": "프로필 프로필 개요",
-      "path": "wiki/profile/overview.md",
-      "kind": "profile",
-      "layer": "wiki"
-    },
-    {
-      "title": "Obsidian을 공개 프로필 작성 공간으로 두는 이유",
-      "path": "raw/obsidian/repo-seed/profile/obsidian-writing-space.md",
-      "kind": "decision",
-      "layer": "obsidian"
-    },
-    {
-      "title": "디벨로퍼그룹 경력 원문",
-      "path": "raw/public-sources/career/developer-group-source.md",
-      "kind": "source",
-      "layer": "source"
-    },
-    {
-      "title": "에바 경력 원문",
-      "path": "raw/public-sources/career/evar-source.md",
-      "kind": "source",
-      "layer": "source"
-    },
-    {
-      "title": "룰루랩 경력 원문",
-      "path": "raw/public-sources/career/lululab-source.md",
-      "kind": "source",
-      "layer": "source"
-    },
-    {
-      "title": "AI 워크플로우 경험 원문",
-      "path": "raw/public-sources/profile/ai-workflow-source.md",
-      "kind": "source",
-      "layer": "source"
-    },
-    {
-      "title": "공개 이력서 요약 원문",
-      "path": "raw/public-sources/profile/resume-summary.md",
-      "kind": "source",
-      "layer": "source"
-    },
-    {
-      "title": "꿀꺽 공개 원문",
-      "path": "raw/public-sources/projects/drink-up-source.md",
-      "kind": "source",
-      "layer": "source"
-    },
-    {
-      "title": "SnackD 공개 원문",
-      "path": "raw/public-sources/projects/snackd-source.md",
-      "kind": "source",
-      "layer": "source"
-    },
-    {
-      "title": "오늘도 리뷰 공개 원문",
-      "path": "raw/public-sources/projects/today-review-source.md",
-      "kind": "source",
-      "layer": "source"
     }
   ],
   "documents": [

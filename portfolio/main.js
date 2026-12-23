@@ -1,4 +1,4 @@
-import { items } from './items.js';
+import { items, rows } from './items.js';
 const $ = s => document.querySelector(s), root = document.documentElement;
 const now = $('#now'), flood = $('#flood'), still = matchMedia('(prefers-reduced-motion: reduce)');
 const idle = now.textContent; let machine = null, busy = false;
@@ -18,12 +18,12 @@ function sound(k) {
 
 // 뽑은 상품은 영수증에 찍힌다
 const got = [];
-function receipt(it) { $('#got').classList.add('some'); if (!got.includes(it)) got.push(it); $('.more').textContent = '하나 더 뽑기'; $('#got').replaceChildren(...got.map(i => { const d = document.createElement('div'), a = document.createElement('dt'), b = document.createElement('dd'); a.textContent = i.label; a.style.setProperty('--k', i.bg); b.textContent = '0원'; d.append(a, b); return d; })); }
+function receipt(it) { $('#got').classList.add('some'); if (!got.includes(it)) got.push(it); $('.more').textContent = '하나 더 뽑기'; $('#got').replaceChildren(...got.map(i => { const d = document.createElement('div'), a = document.createElement('dt'), b = document.createElement('dd'); a.textContent = i.label; a.style.setProperty('--k', i.bg); b.textContent = rows.find(r => r.row === i.row).name; d.append(a, b); return d; })); }
 
 const canvas = $('#machine'), fly = $('#fly'), any = $('#any');
 let shelf = null, chosen = null, stop = false;
 function land(it) { const e = document.getElementById(it.id); try { history.pushState(null, '', '#' + it.id); } catch {} e.scrollIntoView({ behavior: 'instant', block: 'start' }); e.querySelector('h2').focus({ preventScroll: true }); tint(); }
-const reset = () => { chosen = null; any.textContent = '아무거나 뽑기'; now.textContent = idle; machine?.show(null); machine?.hover(null); };
+const reset = () => { chosen = null; any.textContent = '랜덤으로 뽑기'; now.textContent = idle; machine?.show(null); machine?.hover(null); };
 // 뽑는 도중에 다른 곳으로 가면 그 이동을 따른다
 for (const ev of ['popstate', 'hashchange', 'wheel', 'touchmove']) addEventListener(ev, () => { if (busy) stop = true; }, { passive: true });
 $('nav').addEventListener('click', () => { if (busy) stop = true; });
@@ -64,7 +64,7 @@ async function pick(it) {
   [fly, flood].forEach(e => { e.getAnimations().forEach(a => a.cancel()); e.style.cssText = ''; }); flood.classList.remove('open'); hero.style.height = canvas.style.visibility = '';
   root.classList.remove('vending'); busy = false; reset();
 }
-function choose(it) { wake(); if (!it) return reset(); chosen = it; machine.show(it); machine.hover(it); now.textContent = it.label; any.textContent = '이거 뽑기'; sound('key'); }
+function choose(it) { wake(); if (!it) return reset(); chosen = it; machine.show(it); machine.hover(it); now.textContent = it.label; any.textContent = '이 프로젝트 뽑기'; sound('key'); }
 function lucky() { wake(); const rest = items.filter(i => !got.includes(i)), a = rest.length ? rest : items; pick(a[Math.floor(Math.random() * a.length)]); }
 any.onclick = () => chosen ? pick(chosen) : lucky();
 
@@ -112,7 +112,7 @@ function watch() {
 addEventListener('scroll', watch, { passive: true }); addEventListener('resize', watch); watch();
 
 try {
-  const glyphs = '이순명아무거나뽑기처음으로오는중꺼내는곳0원Product Engineer할래말래' + items.map(i => i.label + i.line).join('') + '룰루랩에바디벨로퍼그룹개인 프로젝트';
+  const glyphs = '이순명랜덤으로뽑기처음으로나오는중꺼내는곳카드Product Engineer할래말래' + items.map(i => i.label + i.line).join('') + '룰루랩에바디벨로퍼그룹개인 프로젝트';
   const [{ createMachine, createShelf }] = await Promise.all([import('./scene.js'), ...[550, 600, 650, 750, 800, 850].map(w => document.fonts.load(`${w} 40px "Pretendard Variable"`, glyphs).catch(() => {}))]);
   machine = createMachine($('#machine'), { onHover: it => { if (busy || chosen || teasing) return; now.textContent = it ? it.label : idle; if (it) wake(); machine?.show(it); }, onTouch: it => { if (it && it === chosen) { sound('key'); pick(it); } else choose(it); }, onPick: it => { wake(); sound('key'); pick(it); }, onAny: () => { sound('key'); lucky(); }, onKey: () => { wake(); sound('key'); } });
   shelf = createShelf(document.querySelectorAll('canvas[data-pack]'), document.querySelectorAll('canvas[data-mini]')); setTimeout(tease, 2200);

@@ -29,7 +29,7 @@ run('diff', r => {
 
 run('spec', r => {
   const log = $('.chat', r), qs = [['상담은 언제까지 취소돼?', 'spec-a', v => `${v} 취소할 수 있어요.`], ['답변은 어떤 언어로 나가?', 'spec-b', v => `${v}로 나가요.`], ['가격은 어떻게 보여?', 'spec-c', v => `${v} 보여 줘요.`], ['환불 수수료는?', null]];
-  const ask = ([q, id, f]) => { const i = id && document.getElementById(id), v = i?.value.trim(); if (i) { i.classList.remove('hit'); void i.offsetWidth; i.classList.add('hit'); } log.replaceChildren(el('p', { className: 'q', textContent: q }), el('p', { className: 'a', textContent: v ? f(v) : '정본에 없는 내용이에요.' }, ...(v ? [el('small', { textContent: `근거: ${i.parentElement.firstChild.textContent}` })] : []))); r.last = id; };
+  const ask = ([q, id, f]) => { const i = id && document.getElementById(id), v = i?.value.trim(); if (i) { i.classList.remove('hit'); void i.offsetWidth; i.classList.add('hit'); } log.replaceChildren(el('p', { className: 'q', textContent: q }), el('p', { className: 'a', textContent: v ? f(v) : '기획서에 없는 내용이에요.' }, ...(v ? [el('small', { textContent: `근거: ${i.parentElement.firstChild.textContent}` })] : []))); r.last = id; };
   $('[data-qs]', r).append(...qs.map(q => el('button', { type: 'button', textContent: q[0], onclick: () => ask(q) })));
   qs.slice(0, 3).forEach(q => { document.getElementById(q[1]).oninput = () => ask(q); }); ask(qs[0]);
 });
@@ -111,7 +111,7 @@ run('seat', r => {
   let fix = 0, pick = 2, cash = false; const used = new Set([0, 4]), B = $('.seats', r), draw = () => { B.replaceChildren(...Array.from({ length: 9 }, (_, i) => { const b = el('button', { type: 'button', textContent: used.has(i) ? '사용 중' : `평상 ${i + 1}`, className: used.has(i) ? 'used' : '', disabled: used.has(i) || cash, onclick() { pick = i; draw(); say(r, `평상 ${i + 1} 선택. 현금을 넣어 주세요.`); B.children[i].focus(); } }); b.setAttribute('aria-pressed', pick === i); return b; })); $('[data-in]', r).disabled = cash || pick < 0; $('[data-out]', r).disabled = !cash; };
   const reset = () => { used.clear(); used.add(0).add(4); pick = 2; cash = false; draw(); say(r, '평상 3 선택. 현금을 넣어 주세요.'); };
   seg(r, 'cash', v => { fix = v; reset(); }); $('[data-in]', r).onclick = () => { cash = true; draw(); say(r, '현금이 들어갔어요. 이제 취소해 보세요.'); $('[data-out]', r).focus(); };
-  $('[data-out]', r).onclick = () => { const p = pick; cash = false; if (fix) { draw(); say(r, `결제 취소. 평상 ${p + 1}은 다시 고를 수 있어요.`, 'ok'); } else { used.add(p); pick = -1; draw(); say(r, `돈은 돌려받았는데 평상 ${p + 1}이 예약됐어요.`, 'bad'); } $('[data-in]', r).disabled ? B.children[1].focus() : $('[data-in]', r).focus(); }; reset();
+  $('[data-out]', r).onclick = () => { const p = pick; cash = false; if (fix) { draw(); say(r, `결제 취소. 평상 ${p + 1}은 다시 고를 수 있어요.`, 'ok'); } else { used.add(p); pick = -1; draw(); say(r, `현금은 반환됐는데 평상 ${p + 1}이 예약됐어요.`, 'bad'); } $('[data-in]', r).disabled ? B.children[1].focus() : $('[data-in]', r).focus(); }; reset();
 });
 
 run('sign', r => {

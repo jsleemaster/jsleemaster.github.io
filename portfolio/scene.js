@@ -108,8 +108,8 @@ export function createMachine(canvas, { onHover, onTouch, onPick, onAny, onKey }
     R.setPixelRatio(Math.min(devicePixelRatio, W < 700 ? 2 : 1.75)); R.setSize(W, H, false);
     // 넓으면 글 오른쪽에, 좁으면 화면 가운데에 자판기를 세운다
     const wide = innerWidth > 640 && canvas.clientWidth > 300; cam.aspect = W / H;
-    const need = wide ? Math.max(7.5, 4.75 / (cam.aspect * .5)) : Math.max(6.75, 4.95 / cam.aspect), d = need / 2 / Math.tan(cam.fov * Math.PI / 360), a = -.33;
-    base.set(Math.sin(a) * d, 3.9, Math.cos(a) * d); look.set(wide ? 0 : -.06, wide ? 3.28 : 3.12, 0);
+    const need = wide ? Math.max(7.5, 4.75 / (cam.aspect * .5)) : Math.max(6.95, 4.95 / cam.aspect), d = need / 2 / Math.tan(cam.fov * Math.PI / 360), a = -.33;
+    base.set(Math.sin(a) * d, 3.9, Math.cos(a) * d); look.set(wide ? 0 : -.06, wide ? 3.28 : 3.04, 0);
     side = wide ? -W * .235 : 0; frameView();
     cam.updateProjectionMatrix(); dirty = 2;
   }

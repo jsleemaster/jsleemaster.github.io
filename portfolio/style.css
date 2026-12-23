@@ -12,7 +12,7 @@ nav::before{content:"";position:absolute;inset:0;z-index:-1;background:var(--nav
 .go{border:0;background:var(--b,#16181c);color:var(--c,#fff);font-weight:750;font-size:16px;min-height:48px;padding:10px 20px;border-radius:12px;text-decoration:none;display:inline-flex;align-items:center;transition:transform .1s,background .2s;user-select:none}
 .go:hover{background:color-mix(in srgb,var(--b,#16181c),#888 18%)}.go:active{transform:scale(.97)}.go:disabled{opacity:.45;cursor:default}
 
-.hero{position:relative;background:linear-gradient(#eceef0,#d6dade);height:100svh;min-height:620px;max-height:1100px;color:var(--ink);overflow:hidden}
+.hero{position:relative;background:linear-gradient(#eceef0,#d6dade);height:100svh;min-height:480px;max-height:1100px;color:var(--ink);overflow:hidden}
 #machine{position:absolute;inset:0;width:100%;height:100%;touch-action:pan-y;opacity:0;transition:opacity .5s}#machine.on{opacity:1}
 .hi{position:absolute;left:max(5vw,20px);top:50%;transform:translateY(-46%);width:min(46vw,700px);pointer-events:none}.hi>*{pointer-events:auto}
 h1{font:800 clamp(34px,4vw,68px)/1.22 var(--big);letter-spacing:-.045em}
@@ -110,8 +110,8 @@ dialog{border:0;background:none;padding:0;max-width:96vw;max-height:96vh}dialog:
 @media screen and (min-width:641px) and (max-width:900px){.hero{height:min(100svh,118vw)}.hi{width:43vw}h1{font-size:4.1vw}.hi>p{font-size:16px;margin-top:16px}.pick{margin-top:20px}#now{font-size:18px}}
 @media screen and (max-width:640px){
  :root{--hero:#e4e7ea}
- .hero{height:auto;max-height:none;min-height:0;padding-top:66px;display:flex;flex-direction:column;overflow:visible;background:var(--hero)}.hi{display:contents}.hi>*{margin-inline:20px}
- h1{font-size:clamp(28px,8vw,54px);line-height:1.25}#machine{position:relative;inset:auto;height:min(150vw,900px);order:1}.hi>p{order:3;margin-block:0 36px;font-size:17px;max-width:none}
+ .hero{height:100svh;max-height:none;min-height:540px;padding-top:66px;display:flex;flex-direction:column;overflow:visible;background:var(--hero)}.hi{display:contents}.hi>*{margin-inline:20px}
+ h1{font-size:clamp(28px,8vw,54px);line-height:1.25}#machine{position:relative;inset:auto;height:auto;flex:1 1 0;min-height:0;order:1}.hi>p{order:3;margin-block:0 36px;font-size:17px;max-width:none}html:not(.nogl) .hi>p{position:absolute;clip-path:inset(50%)}.nogl .hero{height:auto;min-height:0}#machine:not(.full){-webkit-mask-image:linear-gradient(#000 calc(100% - 18px),#0000);mask-image:linear-gradient(#000 calc(100% - 18px),#0000)}
  .pick{order:2;position:sticky;bottom:0;margin:0;padding:12px 20px 18px;background:var(--hero);z-index:4;gap:10px}#now{font-size:17px;line-height:1.4;min-height:0}.pick #any{flex:1;justify-content:center}
 }
 @media screen and (max-width:900px){
@@ -124,7 +124,7 @@ dialog{border:0;background:none;padding:0;max-width:96vw;max-height:96vh}dialog:
  .wide .facts ul{grid-template-columns:1fr}.demo{margin-inline:-8px;border-radius:20px}.demo output{font-size:16px}.fl{grid-template-columns:1fr 1fr}.pool{grid-template-columns:1fr}.water{min-height:70px}.shots img,.plain .shots img{height:min(104vw,440px)}.shots img[src*=nova]{height:auto;width:84vw}.shots img[src*=ifa]{height:260px}.seg{width:100%}.seg button{flex:1;padding-inline:8px}.receipt dd{font-size:15px}
 }
 @media screen and (max-width:900px) and (max-height:500px) and (orientation:landscape){
- .hero{display:block;height:100svh;padding:0;overflow:hidden;background:linear-gradient(#eceef0,#d6dade)}.hi{display:block;width:50vw}.hi>*{margin-inline:0}h1{font-size:3.9vw}.hi>p{margin-block:8px 0;font-size:15px}
+ .hero{display:block;height:100svh;min-height:300px;padding:0;overflow:hidden;background:linear-gradient(#eceef0,#d6dade)}.hi{display:block;width:50vw}.hi>*{margin-inline:0}h1{font-size:3.9vw}.hi>p{margin-block:8px 0;font-size:15px}
  #machine{position:absolute;inset:44px 0 0;height:calc(100% - 44px)}.pick{position:static;padding:0;margin-top:14px;background:none}.pick #any{flex:none}
 }
 @media(prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}}

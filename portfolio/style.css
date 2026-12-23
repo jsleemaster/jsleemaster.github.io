@@ -130,3 +130,5 @@ dialog{border:0;background:none;padding:0;max-width:96vw;max-height:96vh}dialog:
 @media(prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}}
 @media print{@page{size:A4;margin:0}html,body{background:#fff}.hero{background:var(--hero)}nav,.demo,#fly,#machine,.pick,.tile .zoom,.back{display:none!important}body{zoom:.6;print-color-adjust:exact;-webkit-print-color-adjust:exact}.hero{height:auto;min-height:0;padding:120px 0}.hi{position:static;transform:none;padding-inline:62px;width:auto}.body{grid-template-columns:1fr}.case{padding-block:44px}.case,.tile,.receipt{break-inside:avoid}.shots{overflow:hidden}.shots img{height:330px}}
 @media screen and (max-width:359px){.receipt dl:not(.sk):not(#got) div{display:block}}
+.sr{position:absolute;width:1px;height:1px;margin:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.receipt .co div:first-child{padding-top:0}

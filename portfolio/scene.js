@@ -77,13 +77,13 @@ export function createMachine(canvas, { onHover, onTouch, onPick, onAny, onKey }
       pad(c, 180, 330, 600, 600, it.bg, view.p === 'item' ? { it } : {}, it.band); icon(c, it.id, 480, 630, 390, it.fg); say(c, it.label, 480, 1070, 150, INK, 850, 'center', 860);
       const ws = it.line.split(' '), ls = ['']; c.font = `550 82px ${SANS}`; for (const w of ws) { const t = (ls.at(-1) + ' ' + w).trim(); if (c.measureText(t).width > 820) ls.push(w); else ls[ls.length - 1] = t; } ls.forEach((t, i) => say(c, t, 480, 1220 + i * 108, 82, '#5c6269', 550, 'center'));
     }
-    if (view.p === 'out') say(c, '나오는 중', 480, 1790, 110, ACC, 800, 'center'); else { pad(c, 50, PH - 290, PW - 100, 230, view.p === 'item' ? ACC : INK, view.p === 'item' ? { it: view.it, go: 1 } : { any: 1 }); say(c, view.p === 'item' ? '뽑기' : '아무거나 뽑기', 480, PH - 170, 104, '#fff', 800, 'center'); }
+    if (view.p === 'out') say(c, '나오는 중', 480, 1790, 110, ACC, 800, 'center'); else { pad(c, 50, PH - 290, PW - 100, 230, view.p === 'item' ? ACC : INK, view.p === 'item' ? { it: view.it, go: 1 } : { any: 1 }); say(c, view.p === 'item' ? '뽑기' : '랜덤으로 뽑기', 480, PH - 170, 104, '#fff', 800, 'center'); }
   });
   const scr = face(TW, TH, cx, ty, z + .075, lit({ map: screenTex })); scr.userData = { screen: true }; hits.push(scr);
   const show = v => { if (JSON.stringify([v.p, v.row, v.it?.id]) === JSON.stringify([view.p, view.row, view.it?.id])) return; view = v; down = null; screenTex.redraw(); dirty = 2; };
 
   // 결제부
-  box(.44, .62, .1, cx - .42, 2.14, z + .03, flat('#15171b'), .05); face(.33, .22, cx - .42, 2.27, z + .084, lit({ map: canvasTexture(330, 220, c => { c.fillStyle = '#23282e'; c.fillRect(0, 0, 330, 220); say(c, '0원', 165, 116, 104, '#fff', 750, 'center'); }) })); box(.31, .028, .04, cx - .42, 1.96, z + .08, metal, .01);
+  box(.44, .62, .1, cx - .42, 2.14, z + .03, flat('#15171b'), .05); face(.33, .22, cx - .42, 2.27, z + .084, lit({ map: canvasTexture(330, 220, c => { c.fillStyle = '#23282e'; c.fillRect(0, 0, 330, 220); say(c, '카드', 165, 116, 104, '#fff', 750, 'center'); }) })); box(.31, .028, .04, cx - .42, 1.96, z + .08, metal, .01);
   box(.62, .28, .06, cx + .28, 2.27, z + .02, flat('#22252a'), .03); box(.46, .035, .03, cx + .28, 2.27, z + .05, hole, .01); face(.32, .035, cx + .28, 2.36, z + .053, lit({ color: '#53e08a' })); box(.62, .2, .04, cx + .28, 1.95, z + .01, metal, .03); box(.34, .02, .03, cx + .28, 1.95, z + .03, hole, .005);
 
   // 꺼내는 곳. 문은 위쪽을 축으로 안으로 열린다

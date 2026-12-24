@@ -22,7 +22,10 @@ function receipt(it) { $('#got').classList.add('some'); if (!got.includes(it)) g
 
 const canvas = $('#machine'), fly = $('#fly'), any = $('#any');
 let shelf = null, chosen = null, stop = false;
-function land(it) { const e = document.getElementById(it.id); try { history.pushState(null, '', '#' + it.id); } catch {} e.scrollIntoView({ behavior: 'instant', block: 'start' }); e.querySelector('h2').focus({ preventScroll: true }); tint(); }
+// 접힌 프로젝트는 뽑거나 목록에서 고르면 펼친 채로 보여 준다
+const unfold = id => { const d = document.querySelector(`#${CSS.escape(id)}:is(.fold,.tile) details`); if (d) d.open = true; };
+addEventListener('click', e => { const h = e.target.closest('a[href^="#"]')?.getAttribute('href').slice(1); if (h) unfold(h); }); if (location.hash.length > 1) unfold(decodeURIComponent(location.hash.slice(1)));
+function land(it) { const e = document.getElementById(it.id); unfold(it.id); try { history.pushState(null, '', '#' + it.id); } catch {} e.scrollIntoView({ behavior: 'instant', block: 'start' }); e.querySelector('h2').focus({ preventScroll: true }); tint(); }
 const reset = () => { chosen = null; any.textContent = '랜덤으로 뽑기'; now.textContent = idle; machine?.show(null); machine?.hover(null); };
 // 뽑는 도중에 다른 곳으로 가면 그 이동을 따른다
 for (const ev of ['popstate', 'hashchange', 'wheel', 'touchmove']) addEventListener(ev, () => { if (busy) stop = true; }, { passive: true });
@@ -66,13 +69,13 @@ async function pick(it) {
   root.classList.remove('vending'); busy = false; reset();
 }
 function choose(it) { wake(); if (!it) return reset(); chosen = it; machine.show(it); machine.hover(it); now.textContent = it.label; any.textContent = '이 프로젝트 뽑기'; sound('key'); }
-function lucky() { wake(); const rest = items.filter(i => !got.includes(i)), a = rest.length ? rest : items; pick(a[Math.floor(Math.random() * a.length)]); }
+function lucky() { wake(); const rest = items.filter(i => got.length ? !got.includes(i) : i.star), a = rest.length ? rest : items; pick(a[Math.floor(Math.random() * a.length)]); }
 any.onclick = () => chosen ? pick(chosen) : lucky();
 
 // 처음 몇 초 동안 아무것도 하지 않으면 상품이 하나씩 앞으로 나온다
 let teaser = 0, teasing = false; const wake = () => { clearInterval(teaser); teaser = -1; };
 addEventListener('pointermove', e => { if (teaser > 0 && e.target === canvas) wake(); }); addEventListener('scroll', () => teaser > 0 && (wake(), machine.hover(null)), { passive: true, once: true });
-function tease() { if (still.matches || teaser < 0) return; let i = 0; const order = ['evpay', 'ifa', 'luluat', 'halrae', 'gate', 'nova'].map(id => items.find(i => i.id === id)); teaser = setInterval(() => { if (busy || chosen) return wake(); if (i === order.length) { wake(); return machine.hover(null); } teasing = true; machine.hover(order[i++]); teasing = false; }, 1300); }
+function tease() { if (still.matches || teaser < 0) return; let i = 0; const order = ['luluat', 'evpay', 'migrate', 'nova'].map(id => items.find(i => i.id === id)); teaser = setInterval(() => { if (busy || chosen) return wake(); if (i === order.length) { wake(); return machine.hover(null); } teasing = true; machine.hover(order[i++]); teasing = false; }, 1300); }
 
 // 상단 바와  지금 보이는 섹션 색을 따라간다
 const secs = [...document.querySelectorAll('.hero,.list,.case,.tile,.end')], meta = document.createElement('meta'); meta.name = 'theme-color'; document.head.append(meta); let lastBg = '';

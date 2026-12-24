@@ -27,9 +27,10 @@ const reset = () => { chosen = null; any.textContent = '랜덤으로 뽑기'; no
 // 뽑는 도중에 다른 곳으로 가면 그 이동을 따른다
 for (const ev of ['popstate', 'hashchange', 'wheel', 'touchmove']) addEventListener(ev, () => { if (busy) stop = true; }, { passive: true });
 $('nav').addEventListener('click', () => { if (busy) stop = true; });
+// 연락으로 바로 가면 영수증 출력을 건너뛴다. 출력 중에는 연락 버튼이 화면 밖에 있기 때문이다
 // 메뉴로 옮긴 자리는 주소에 남기지 않는다. 링크를 그대로 보내도 첫 화면부터 열린다. 프로젝트 주소(#evpay 등)는 남긴다
 const SPOTS = ['#top', '#list', '#career', '#contact'];
-addEventListener('click', e => { const a = e.target.closest('a[href^="#"]'), h = a?.getAttribute('href'); if (!SPOTS.includes(h) || e.metaKey || e.ctrlKey || e.shiftKey) return; e.preventDefault(); if (location.hash) try { history.pushState(null, '', location.pathname + location.search); } catch {} document.querySelector(h).scrollIntoView({ block: 'start' }); tint(); });
+addEventListener('click', e => { const a = e.target.closest('a[href^="#"]'), h = a?.getAttribute('href'); if (!SPOTS.includes(h) || e.metaKey || e.ctrlKey || e.shiftKey) return; e.preventDefault(); if (location.hash) try { history.pushState(null, '', location.pathname + location.search); } catch {} if (h === '#contact') { feed?.cancel(); feed = null; printed = got.length; } document.querySelector(h).scrollIntoView({ block: 'start' }); tint(); });
 if (SPOTS.includes(location.hash)) { try { history.replaceState(null, '', location.pathname + location.search); } catch {} history.scrollRestoration = 'manual'; scrollTo(0, 0); addEventListener('load', () => { scrollTo(0, 0); history.scrollRestoration = 'auto'; }, { once: true }); }
 
 async function pick(it) {

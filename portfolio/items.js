@@ -1,3 +1,5 @@
+// 채용 담당자가 먼저 볼 대표작. 목록과 본문 맨 앞에 두고 나머지는 접는다. 첫 랜덤 뽑기도 여기서 나온다
+export const stars = ['luluat', 'migrate', 'nova', 'evpay'];
 // 자판기 한 칸에 하나씩 들어가는 프로젝트. 상자 색은 회사를 뜻한다
 const C = { A: { bg: '#ff5a1f', fg: '#ffffff' }, B: { bg: '#1d2126', fg: '#ffffff' }, C: { bg: '#ffffff', fg: '#1d2126', band: '#ff5a1f' }, D: { bg: '#d3d8dd', fg: '#1d2126' } };
 export const rows = [
@@ -25,4 +27,4 @@ export const items = [
   { row: 'D', id: 'myeongdang', label: '마이명당', line: '사주 풀이와 유료 리포트' },
   { row: 'D', id: 'halrae', label: '할래말래', line: '동전을 던져 결정하는 미니앱' },
   { row: 'D', id: 'wiki', label: '프로필 위키', line: '이력을 채팅으로 알려 주는 앱' },
-].map(i => ({ ...i, ...C[i.row] }));
+].map(i => ({ ...i, ...C[i.row], star: stars.includes(i.id) }));

@@ -91,7 +91,6 @@ export function createMachine(canvas, { onHover, onTouch, onPick, onAny, onKey }
   const flap = new THREE.Group(); flap.position.set(cx, OY + OH / 2 - .03, z + .045); const door = new THREE.Mesh(new RoundedBoxGeometry(OW - .08, OH - .08, .03, 3, .03), new THREE.MeshPhysicalMaterial({ color: '#23262a', roughness: .2, clearcoat: 1 })); door.position.y = -(OH - .08) / 2; flap.add(door);
   const txt = new THREE.Mesh(new THREE.PlaneGeometry(.9, .16), lit({ transparent: true, map: canvasTexture(900, 160, (c, w, h) => say(c, '꺼내는 곳', w / 2, h / 2 + 4, 112, '#e9ebee', 650, 'center')) })); txt.position.set(0, -(OH - .08) / 2, .018); flap.add(txt); root.add(flap);
 
-  const floor = new THREE.Mesh(new THREE.PlaneGeometry(40, 30), new THREE.ShadowMaterial({ opacity: .06 })); floor.rotation.x = -Math.PI / 2; floor.receiveShadow = true; root.add(floor);
   const under = new THREE.Mesh(new THREE.PlaneGeometry(6.6, 4.4), new THREE.MeshBasicMaterial({ transparent: true, depthWrite: false, map: canvasTexture(330, 220, (c, w, h) => { for (let i = 0; i < 30; i++) { c.fillStyle = `rgba(10,14,20,${.002 + i * i * .00007})`; c.beginPath(); c.roundRect(i * 1.9 + 4, i * 1.9 + 2, w - i * 3.8 - 8, h - i * 3.8 - 4, 60 - i * 1.6); c.fill(); } }) })); under.rotation.x = -Math.PI / 2; under.position.y = .006; root.add(under);
 
   // 화면 크기와 카메라

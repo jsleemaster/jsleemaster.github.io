@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>이순명 포트폴리오</title>
+<meta name="claude:search" content="이순명 Product Engineer의 웹 포트폴리오. 터치 화면이 달린 흰색 3D 자판기에서 프로젝트 18개 중 하나를 고르면 상자가 떨어져 나오고, 그 프로젝트의 화면과 직접 만져 보는 데모가 열린다. 마지막에는 영수증 모양의 경력이 이어진다.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="description" content="만들기 쉬워진 시대, 무엇을 만들지 고민합니다.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="이순명 포트폴리오">
+<meta property="og:description" content="만들기 쉬워진 시대, 무엇을 만들지 고민합니다.">
+<meta property="og:url" content="https://jsleemaster.github.io/portfolio/">
+<meta property="og:image" content="https://jsleemaster.github.io/portfolio/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/png" href="icon.png">
+<link rel="apple-touch-icon" href="icon.png">
+<style>{{css}}</style>
+</head>
+<body>
+<nav aria-label="페이지 안"><a class="more" href="#top" hidden>처음으로</a><div><a class="all" href="#list">프로젝트</a><a href="#career">경력</a><a href="#contact">연락</a></div></nav>
+<main>
+<section class="hero" id="top">
+<div class="stage" aria-hidden="true"><canvas id="machine"></canvas><picture class="poster"><source media="(min-width:641px)" type="image/avif" srcset="poster-wide.avif" width="{{ww}}" height="{{wh}}"><source media="(min-width:641px)" srcset="poster-wide.webp" width="{{ww}}" height="{{wh}}"><source type="image/avif" srcset="poster.avif"><img src="poster.webp" alt="" width="{{nw}}" height="{{nh}}" fetchpriority="high"></picture></div>
+<div class="hi">
+<h1>만들기 쉬워진 시대,<br>무엇을 만들지 고민합니다.</h1>
+<p>Product Engineer</p>
+<div class="pick"><p id="now" aria-live="polite">프로젝트를 골라 보세요</p><button type="button" id="any" class="go">랜덤으로 뽑기</button><button type="button" id="snd" class="go line" aria-pressed="false">소리 켜기</button></div>
+</div>
+</section>
+<section class="list" id="list"><div class="wrap"><h2>프로젝트</h2>{{list}}</div></section>
+{{cases}}
+<div class="tiles">
+{{tiles}}
+</div>
+<section class="end" id="career"><div class="printer"><div class="receipt">
+<h2 class="sr">경력</h2>
+<dl class="co"><div><dt>룰루랩<span>Product Engineer</span></dt><dd>2026.08 ~ 현재</dd></div><div><dt>에바(EVAR)<span>프론트엔드 개발자</span></dt><dd>2024.07 ~ 2026.08</dd></div><div><dt>디벨로퍼그룹<span>풀스택 개발자</span></dt><dd>2021.08 ~ 2023.11</dd></div><div><dt>전담GATE연구소<span>웹 개발자</span></dt><dd>2021.03 ~ 2021.08</dd></div></dl>
+<h3>기술</h3>
+<dl class="sk"><div><dt>웹</dt><dd>TypeScript, React, Next.js, Vue.js</dd></div><div><dt>앱</dt><dd>Flutter, React Native</dd></div><div><dt>서버, 배포</dt><dd>Go, Node.js, PostgreSQL, AWS, GitHub Actions</dd></div><div><dt>AI</dt><dd>Claude Code, Codex, MCP, RAG</dd></div></dl>
+<h3>살펴본 프로젝트</h3>
+<dl id="got"><div><dt>아직 없음</dt><dd><a href="#top">프로젝트 보러 가기</a></dd></div></dl>
+<div class="links" id="contact"><a class="go" href="https://jsleemaster.github.io/wiki/">연락처</a><a class="go line" href="https://github.com/jsleemaster">GitHub</a><a class="go line" href="https://velog.io/@jsleemaster/posts">블로그</a></div>
+<a class="back" href="#top">자판기로 돌아가기</a>
+</div></div></section>
+</main>
+<div id="flood" aria-hidden="true"></div>
+<canvas id="fly" aria-hidden="true"></canvas>
+<dialog id="big" aria-label="이미지 크게 보기"><button type="button" aria-label="닫기"><img alt=""><span>닫기</span></button></dialog>
+<script type="module" src="main.js"></script>
+</body>
+</html>

@@ -1,6 +1,8 @@
 // 상품 상자와 아이콘. 상자는 모두 같은 크기, 아이콘은 같은 굵기의 선 그림 한 벌이다
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
+// 워커에는 document가 없다
+export const mk = (w, h) => typeof document === 'undefined' ? new OffscreenCanvas(w, h) : Object.assign(document.createElement('canvas'), { width: w, height: h });
 const F = '"Pretendard Variable", sans-serif';
 // 200칸, 선 굵기 15, 둥근 끝, 한 가지 색
 const P = {
@@ -40,8 +42,8 @@ export function front(c, it, W, H, word) {
   if (word) { c.fillStyle = it.fg; c.font = `850 ${W * .4}px ${F}`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(word, W / 2, H * .5); } else icon(c, it.id, W / 2, H * (it.band ? .42 : .5), W * .62, it.fg);
 }
 export function makePack(it) {
-  const cn = document.createElement('canvas'); cn.width = 480; cn.height = 595; const c = cn.getContext('2d'); front(c, it, 480, 595); const map = tex(cn);
+  const cn = mk(480, 595), c = cn.getContext('2d'); front(c, it, 480, 595); const map = tex(cn);
   const o = new THREE.Mesh(geo ||= packGeometry(3), packMaterial(map)); o.castShadow = o.receiveShadow = true;
   o.userData = { item: it, face(w) { front(c, it, 480, 595, w); map.needsUpdate = true; } }; return o;
 }
-export const canvasTexture = (w, h, draw) => { const cn = document.createElement('canvas'); cn.width = w; cn.height = h; const x = cn.getContext('2d'); x.save(); draw(x, w, h); const t = tex(cn); t.redraw = () => { x.restore(); x.save(); x.clearRect(0, 0, w, h); draw(x, w, h); t.needsUpdate = true; }; return t; };
+export const canvasTexture = (w, h, draw) => { const cn = mk(w, h), x = cn.getContext('2d'); x.save(); draw(x, w, h); const t = tex(cn); t.redraw = () => { x.restore(); x.save(); x.clearRect(0, 0, w, h); draw(x, w, h); t.needsUpdate = true; }; return t; };

@@ -1,13 +1,12 @@
-// 자판기 장면. 움직이는 것이 있을 때만 그린다.
+// 자판기 장면. 움직이는 것이 있을 때만 그린다. 워커에서 돌기 때문에 document와 window를 쓰지 않는다(stage.js 참고)
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { items, rows } from './items.js';
-import { makePack, packGeometry, packMaterial, front, tex, canvasTexture, icon, BOX } from './packs.js';
+import { makePack, packGeometry, packMaterial, front, tex, canvasTexture, icon, mk } from './packs.js';
 
 const SANS = '"Pretendard Variable", sans-serif', ACC = '#ff5a1f', INK = '#16181c';
-const still = matchMedia('(prefers-reduced-motion: reduce)');
-// 섹션에 놓인 상품의 카메라 거리, 보이는 높이, 기본 각도
+// 섹션에 놓인 상품의 카메라 거리, 보이는 높이
 const DIST = 1.86, VIEW = 2 * DIST * Math.tan(11 * Math.PI / 180), REST = -.45;
 const ease = t => 1 - (1 - t) ** 3, io = t => t < .5 ? 4 * t ** 3 : 1 - (-2 * t + 2) ** 3 / 2;
 
@@ -22,7 +21,8 @@ function makeRenderer(canvas) {
   r.toneMapping = THREE.NeutralToneMapping; r.setClearAlpha(0); return r;
 }
 
-export async function createMachine(canvas, { onHover, onTouch, onPick, onAny, onKey }) {
+// 캔버스는 항상 화면 전체 크기고, f는 그 안에서 자판기가 서는 자리다. 뽑을 때 캔버스 크기를 바꾸지 않아도 된다
+export async function createMachine(canvas, send, area) {
   const R = makeRenderer(canvas); R.shadowMap.enabled = true; R.shadowMap.autoUpdate = false; R.shadowMap.needsUpdate = true; R.shadowMap.type = THREE.PCFSoftShadowMap;
   const S = new THREE.Scene(); lights(S, R);
   const cam = new THREE.PerspectiveCamera(22, 1, .1, 80), root = new THREE.Group(); S.add(root);
@@ -53,7 +53,7 @@ export async function createMachine(canvas, { onHover, onTouch, onPick, onAny, o
   });
   const Z0 = .56, GAP = .3;
   // 가만히 있는 상자 54개는 그림 한 장과 도형 하나로 합쳐 한 번에 그린다. 움직일 칸만 꺼내 따로 그린다
-  const CW = 256, CH = 318, PAD = 5, sheet = document.createElement('canvas'); sheet.width = CW * 3; sheet.height = CH * 6;
+  const CW = 256, CH = 318, PAD = 5, sheet = mk(CW * 3, CH * 6);
   { const c = sheet.getContext('2d'); items.forEach((it, n) => { c.save(); c.translate(n % 3 * CW, Math.floor(n / 3) * CH); c.fillStyle = it.bg; c.fillRect(0, 0, CW, CH); if (it.band) { c.fillStyle = it.band; c.fillRect(0, PAD + (CH - PAD * 2) * .84, CW, CH); } c.translate(PAD, PAD); front(c, it, CW - PAD * 2, CH - PAD * 2); c.restore(); }); }
   const parts = slots.flatMap(s => { const g = packGeometry(1, undefined, [(s.n % 3 * CW + PAD) / sheet.width, 1 - ((Math.floor(s.n / 3) + 1) * CH - PAD) / sheet.height, (CW - PAD * 2) / sheet.width, (CH - PAD * 2) / sheet.height]); return [0, 1, 2].map(k => g.clone().translate(s.x, s.y, Z0 - k * GAP)); });
   const all = mergeGeometries(parts), per = all.attributes.position.count / slots.length, order = Uint16Array.from({ length: per * slots.length }, (_, i) => i); all.setIndex(new THREE.BufferAttribute(order, 1));
@@ -112,68 +112,70 @@ export async function createMachine(canvas, { onHover, onTouch, onPick, onAny, o
   }
 
   // 화면 크기와 카메라
-  let W = 1, H = 1, base = new THREE.Vector3(), look = new THREE.Vector3(), vis = true, dirty = 0, raf = 0, busy = false, ready = false;
+  let W = 1, H = 1, f = area, vh = area.H, base = new THREE.Vector3(), look = new THREE.Vector3(), vis = true, dirty = 0, raf = 0, busy = false, ready = false;
   // 느린 기기에서는 움직이는 동안만 해상도를 낮추고, 멈추면 다시 또렷하게 그린다
   let ratio = 1, low = false, weak = false, slow = 0, last = 0; const sharp = on => { if (low === !on) return; low = !on; R.setPixelRatio(ratio * (low ? .6 : 1)); };
   const poke = () => { dirty = 2; if (ready) raf ||= requestAnimationFrame(frame); };
   const cur = { x: 0, y: 0, k: 0, fx: 0, fy: 3, shake: 0 }, aim = { x: 0, y: 0 };
-  let side = 0, full = null;
-  const frameView = () => { const k = cur.k, f = full || { w: W, h: H, x: 0, y: 0 }; cam.setViewOffset(f.w, f.h, side * (1 - k) - f.x * (1 - k) - (W - f.w) / 2 * k, -f.y * (1 - k) - (H - f.h) / 2 * k, W, H); };
-  // 뽑는 동안에는 캔버스를 화면 전체로 넓힌다. 자판기가 보이는 자리와 크기는 그대로다
-  function expand() { const b = canvas.getBoundingClientRect(); full = { w: b.width, h: b.height, x: b.left, y: b.top }; canvas.classList.add('full'); W = innerWidth; H = innerHeight; R.setSize(W, H, false); frameView(); aimCam(); R.render(S, cam); }
-  function collapse() { full = null; canvas.classList.remove('full'); }
-  function size() {
-    if (full) return;
-    W = canvas.clientWidth; H = canvas.clientHeight; if (!W || !H) return;
-    ratio = Math.min(devicePixelRatio, W < 700 ? 2 : 1.75); R.setPixelRatio(ratio * (low ? .6 : 1)); R.setSize(W, H, false);
+  let side = 0;
+  const frameView = () => { const k = cur.k; cam.setViewOffset(f.w, f.h, side * (1 - k) - f.x * (1 - k) - (W - f.w) / 2 * k, -f.y * (1 - k) - (vh - f.h) / 2 * k, W, H); };
+  function size(next = f) {
+    f = next; if (busy || !f.w || !f.h) return; W = f.W; H = vh = f.H;
+    ratio = Math.min(f.dpr, W < 700 ? 2 : 1.75); R.setPixelRatio(ratio * (low ? .6 : 1)); R.setSize(W, H, false); R.setScissor(f.x, H - f.y - f.h, f.w, f.h); R.setScissorTest(true);
     // 넓으면 글 오른쪽에, 좁으면 화면 가운데에 자판기를 세운다
-    const wide = innerWidth > 640 && canvas.clientWidth > 300; cam.aspect = W / H;
+    const wide = f.wide; cam.aspect = f.w / f.h;
     const need = wide ? Math.max(7.5, 4.75 / (cam.aspect * .5)) : Math.max(6.95, 4.95 / cam.aspect), d = need / 2 / Math.tan(cam.fov * Math.PI / 360), a = -.33;
     base.set(Math.sin(a) * d, 3.9, Math.cos(a) * d); look.set(wide ? 0 : -.06, wide ? 3.28 : 3.04, 0);
-    side = wide ? -W * .235 : 0; frameView();
+    side = wide ? -f.w * .235 : 0; frameView();
     cam.updateProjectionMatrix(); poke();
   }
-  new ResizeObserver(size).observe(canvas);
-  new IntersectionObserver(e => { vis = e[0].isIntersecting; poke(); }).observe(canvas);
 
   const tweens = new Set();
   const tween = (ms, fn, e = io) => new Promise(ok => { const t = { t0: performance.now(), ms: fast ? 1 : ms * pace, fn, e, ok }; tweens.add(t); poke(); });
   let fast = false, pace = 1, hover = null; // 두 번째부터는 조금 빠르게
   const springs = new Map(slots.map(s => [s, { v: 0, p: 0 }]));
-  function aimCam() { const k = cur.k, L = THREE.MathUtils.lerp; if (side || full) frameView(); cam.position.set(L(base.x + cur.x * 1.6, cur.fx - 1.6, k), L(base.y - cur.y * .5, cur.fy + .5, k) + cur.shake, L(base.z, base.z * .5, k)); cam.lookAt(L(look.x, cur.fx, k), L(look.y, cur.fy, k) + cur.shake, 0); }
-  function frame(now) {
-    raf = 0; if (last && !weak) { slow = now - last > 40 ? slow + 1 : Math.max(0, slow - 1); weak = slow > 4; } if (weak && last) sharp(false);
+  function aimCam() { const k = cur.k, L = THREE.MathUtils.lerp; frameView(); cam.position.set(L(base.x + cur.x * 1.6, cur.fx - 1.6, k), L(base.y - cur.y * .5, cur.fy + .5, k) + cur.shake, L(base.z, base.z * .5, k)); cam.lookAt(L(look.x, cur.fx, k), L(look.y, cur.fy, k) + cur.shake, 0); }
+  function frame() {
+    const now = performance.now(); raf = 0; if (last && !weak) { slow = now - last > 40 ? slow + 1 : Math.max(0, slow - 1); weak = slow > 4; } if (weak && last) sharp(false);
     tick(now); const more = tweens.size || dirty && vis; last = more ? now : 0; if (more) raf ||= requestAnimationFrame(frame); else if (low && !busy) { sharp(true); R.render(S, cam); }
   }
   function tick(now) {
     for (const t of tweens) { const k = Math.min(1, Math.max(0, (now - t.t0) / t.ms)); t.fn(t.e(k)); dirty = 2; if (k === 1) { tweens.delete(t); t.ok(); } }
-    if (!vis || document.hidden) return;
+    if (!vis) return;
     if (!busy) for (const [s, q] of springs) { const goal = hover === s ? 1 : 0; q.v = (q.v + (goal - q.p) * .16) * .72; q.p += q.v; if (Math.abs(q.v) > .0006 || Math.abs(goal - q.p) > .002) { dirty = 2; lift(s, true); R.shadowMap.needsUpdate = true; const p = s.packs[0]; p.position.z = Z0 + q.p * .1; p.position.y = s.y + q.p * .02; p.rotation.y = -q.p * .3; p.scale.setScalar(1 + q.p * .06); } else if (!goal && s.up) { q.p = q.v = 0; lift(s, false); R.shadowMap.needsUpdate = true; dirty = 2; } }
     const dx = aim.x - cur.x, dy = aim.y - cur.y; if (Math.abs(dx) + Math.abs(dy) > .001) { cur.x += dx * .07; cur.y += dy * .07; dirty = 2; }
     if (!dirty) return; dirty--;
     if (busy) R.shadowMap.needsUpdate = true; aimCam(); R.render(S, cam);
   }
 
+  // 좌표는 캔버스 왼쪽 위에서 잰 화면 픽셀이다
   const ray = new THREE.Raycaster(), m = new THREE.Vector2();
-  const at = e => { const b = canvas.getBoundingClientRect(); m.set((e.clientX - b.left) / b.width * 2 - 1, -(e.clientY - b.top) / b.height * 2 + 1); ray.setFromCamera(m, cam); const h = ray.intersectObjects(hits)[0]; if (!h) return {}; if (!h.object.userData.screen) return { it: h.object.userData.it }; const x = h.uv.x * PW, y = (1 - h.uv.y) * PH; return { zone: zones.findIndex(q => q.act && Object.keys(q.act).length && x > q.x && x < q.x + q.w && y > q.y && y < q.y + q.h) }; };
-  const setHover = it => { const s = slots.find(s => s.it === it) || null; if (s === hover) return; hover = s; poke(); onHover(s?.it || null); };
+  const at = (x, y) => { ray.setFromCamera(m.set(x / W * 2 - 1, 1 - y / H * 2), cam); const h = ray.intersectObjects(hits)[0]; if (!h) return {}; if (!h.object.userData.screen) return { it: h.object.userData.it }; const u = h.uv.x * PW, v = (1 - h.uv.y) * PH; return { zone: zones.findIndex(q => q.act && Object.keys(q.act).length && u > q.x && u < q.x + q.w && v > q.y && v < q.y + q.h) }; };
+  const setHover = it => { const s = slots.find(s => s.it === it) || null; if (s === hover) return false; hover = s; poke(); return true; };
+  const point = it => { if (setHover(it)) send({ t: 'hover', id: it?.id }); };
   const press = i => { if (i === down) return; down = i; screenTex.redraw(); poke(); };
-  canvas.addEventListener('pointermove', e => { if (e.pointerType === 'touch' || busy) return; const h = at(e); canvas.style.cursor = h.it || h.zone >= 0 ? 'pointer' : ''; setHover(h.it); if (!still.matches) { aim.x = m.x; aim.y = m.y; poke(); } });
-  canvas.addEventListener('pointerdown', e => { if (busy) return; const h = at(e); if (h.zone >= 0) press(h.zone); });
-  for (const n of ['pointerup', 'pointercancel']) addEventListener(n, () => { if (down != null) setTimeout(() => press(null), 90); });
-  canvas.addEventListener('pointerleave', () => { if (busy) return; setHover(null); aim.x = aim.y = 0; poke(); });
-  canvas.addEventListener('click', e => {
-    if (busy) { fast = true; for (const t of tweens) t.ms = 1; return poke(); }
-    const h = at(e), touch = e.pointerType === 'touch'; if (h.it) return touch ? onTouch(h.it) : onPick(h.it);
-    const a = zones[h.zone]?.act; if (!a) return; onKey();
-    if (a.home) { show({ p: 'home' }); onTouch(null); } else if (a.list) show({ p: 'list', row: a.list }); else if (a.any) onAny(); else if (a.go || !touch) onPick(a.it); else onTouch(a.it);
-  });
+  const input = {
+    move({ x, y, still }) { if (busy) return; const h = at(x, y); send({ t: 'cursor', on: !!h.it || h.zone >= 0 }); point(h.it); if (!still) { aim.x = (x - f.x) / f.w * 2 - 1; aim.y = 1 - (y - f.y) / f.h * 2; poke(); } },
+    down({ x, y }) { if (busy) return; const h = at(x, y); if (h.zone >= 0) press(h.zone); },
+    up() { if (down != null) setTimeout(() => press(null), 90); },
+    leave() { if (busy) return; point(null); aim.x = aim.y = 0; poke(); },
+    click({ x, y, touch }) {
+      if (busy) return; const h = at(x, y), tell = (t, it) => send({ t, id: it?.id }); if (h.it) return tell(touch ? 'touch' : 'pick', h.it);
+      const a = zones[h.zone]?.act; if (!a) return; send({ t: 'key' });
+      if (a.home) { show({ p: 'home' }); tell('touch'); } else if (a.list) show({ p: 'list', row: a.list }); else if (a.any) tell('any'); else tell(a.go || !touch ? 'pick' : 'touch', a.it);
+    },
+    skip() { if (!busy) return; fast = true; for (const t of tweens) t.ms = 1; poke(); },
+    see({ on }) { vis = on; poke(); }, size({ area }) { size(area); }, landed() { landed?.(); },
+    show({ id }) { const it = items.find(i => i.id === id); show(it ? { p: 'item', it } : { p: 'home' }); }, tilt({ id }) { if (!busy) setHover(items.find(i => i.id === id)); },
+    vend(q) { vend(items.find(i => i.id === q.id), q.vh); },
+  };
+  let landed = null;
 
-  async function vend(it, { sound, handoff }) {
-    busy = true; hover = null; onHover(null); const s = slots.find(s => s.it === it); lift(s, true); const [p, q, r] = s.packs; show({ p: 'out', it });
+  async function vend(it, seen) {
+    const sound = k => send({ t: 'sound', k }); busy = true; hover = null; vh = seen; R.setScissorTest(false); const s = slots.find(s => s.it === it); lift(s, true); const [p, q, r] = s.packs; show({ p: 'out', it });
     for (const [o, sp] of springs) { sp.p = sp.v = 0; if (o !== s) { if (o.up) lift(o, false); if (!o.packs) continue; } const f = o.packs[0]; f.position.set(o.x, o.y, Z0); f.rotation.set(0, 0, 0); f.scale.setScalar(1); }
     // 1. 고른 상품으로 다가간다. 뒤에서 밀려 나온 상자가 선반 끝에서 기우뚱한다
-    expand(); sound('motor'); cur.fx = s.x; cur.fy = s.y + .3;
+    sound('motor'); cur.fx = s.x; cur.fy = s.y + .3;
     await Promise.all([
       tween(620, t => { const u = Math.min(1, t / .78), w = Math.max(0, (t - .78) / .22); p.position.z = Z0 + u * .25 + w * .03; p.rotation.x = w * w * .3; q.position.z = Z0 - GAP + u * GAP; r.position.z = Z0 - GAP * 2 + u * GAP; }, t => t),
       tween(620, t => { cur.k = t * .84; }),
@@ -188,7 +190,7 @@ export async function createMachine(canvas, { onHover, onTouch, onPick, onAny, o
     await tween(460, t => { p.position.x = x1 + (cx - .31 - x1) * t; p.position.z = Z0 + .18 - .1 * t; cur.fx = f1 + (cx - f1) * t; });
     // 4. 문이 열리고 상자가 튀어나온다. 자판기는 아래로 빠져서 화면에 상자만 남는다
     p.castShadow = false; sound('flap'); aimCam(); cam.updateMatrixWorld(); S.attach(p);
-    const from = p.position.clone(), rz = p.rotation.z, dir = new THREE.Vector3(), to = new THREE.Vector3(0, 0, .5).unproject(cam).sub(cam.position).normalize().multiplyScalar(4.8).add(cam.position); to.y -= .56;
+    const from = p.position.clone(), rz = p.rotation.z, dir = new THREE.Vector3(), to = new THREE.Vector3(0, 1 - vh / H, .5).unproject(cam).sub(cam.position).normalize().multiplyScalar(4.8).add(cam.position); to.y -= .56;
     const yaw = Math.atan2(cam.position.x - to.x, cam.position.z - to.z) + REST;
     await Promise.all([
       tween(200, t => { flap.rotation.x = -t * 1.45; }, ease),
@@ -199,52 +201,35 @@ export async function createMachine(canvas, { onHover, onTouch, onPick, onAny, o
       }, t => t),
       tween(600, t => { const u = Math.max(0, (t - .3) / .7); root.position.y = -9 * u ** 2.4; }, t => t),
     ]);
-    // 여기서부터는 2D 캔버스가 이어받아 섹션의 제자리까지 날아간다
+    // 여기서부터는 화면 쪽의 2D 캔버스가 이어받아 섹션의 제자리까지 날아간다
     aimCam(); cam.updateMatrixWorld(); const px = v => { v.project(cam); return [(v.x + 1) / 2 * W, (1 - v.y) / 2 * H]; }, k = p.scale.x;
     const [ax, ay] = px(p.position.clone().add(new THREE.Vector3(0, .31 * k, 0))), [, by] = px(p.position.clone().add(new THREE.Vector3(0, .81 * k, 0)));
-    await handoff(it, ax, ay, Math.abs(ay - by) / .5 * VIEW);
+    await new Promise(ok => { landed = ok; send({ t: 'handoff', x: ax, y: ay, size: Math.abs(ay - by) / .5 * VIEW }); }); landed = null;
     // 제자리로
     for (const [i, o] of [q, r, p].entries()) { o.position.set(s.x, s.y, Z0 - i * GAP); o.rotation.set(0, 0, 0); o.scale.setScalar(1); }
-    root.add(p); root.position.y = 0; s.packs = [q, r, p]; p.castShadow = true; lift(s, false); flap.rotation.x = 0; cur.k = 0; aim.x = aim.y = cur.x = cur.y = 0; collapse(); size(); show({ p: 'home' }); busy = false; fast = false; pace = .7; poke();
+    root.add(p); root.position.y = 0; s.packs = [q, r, p]; p.castShadow = true; lift(s, false); flap.rotation.x = 0; cur.k = 0; aim.x = aim.y = cur.x = cur.y = 0; busy = false; fast = false; pace = .7; size(); show({ p: 'home' }); aimCam(); R.render(S, cam); send({ t: 'done' });
   }
-  canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); canvas.classList.remove('on'); });
-  canvas.addEventListener('webglcontextrestored', () => { lights(S, R); R.shadowMap.needsUpdate = true; canvas.classList.add('on'); poke(); });
+  canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); send({ t: 'off' }); });
+  canvas.addEventListener('webglcontextrestored', () => { lights(S, R); R.shadowMap.needsUpdate = true; aimCam(); R.render(S, cam); shown().then(() => { poke(); send({ t: 'on' }); }); });
+  // 그린 장이 실제로 화면에 올라갈 때까지 기다린다. 먼저 알리면 정지 그림이 사라지고 빈 화면이 잠깐 보인다
+  const beat = () => new Promise(f => requestAnimationFrame(f)), shown = async () => { const g = R.getContext(); g.readPixels(0, 0, 1, 1, g.RGBA, g.UNSIGNED_BYTE, new Uint8Array(4)); await beat(); await beat(); };
   // 셰이더를 미리 준비한 뒤 첫 장을 그리고, 그제야 정지 그림과 바꾼다
-  size(); await R.compileAsync(S, cam).catch(() => {}); aimCam(); R.render(S, cam); canvas.classList.add('on'); ready = true; poke();
-  return { vend, hover: setHover, show: it => show(it ? { p: 'item', it } : { p: 'home' }), get busy() { return busy; } };
+  size(); await R.compileAsync(S, cam).catch(() => {}); aimCam(); R.render(S, cam); await shown(); ready = true; poke(); send({ t: 'on' });
+  // 정지 그림에서 누른 자리를 알아보는 데 쓴다(build.mjs --capture). 상자 앞면, 바닥, 터치 화면의 [왼쪽, 위, 오른쪽, 아래]
+  input.spots = () => { const px = (x, y, z) => { const v = new THREE.Vector3(x, y, z).project(cam); return [(v.x + 1) / 2 * W, (1 - v.y) / 2 * H]; }, area = (x0, y0, x1, y1, z) => { const p = [[x0, y0], [x0, y1], [x1, y0], [x1, y1]].map(q => px(...q, z)), xs = p.map(q => q[0]), ys = p.map(q => q[1]); return [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)]; };
+    return { ...Object.fromEntries(slots.map(s => [s.it.id, area(s.x - .25, s.y, s.x + .25, s.y + .62, Z0 + .1)])), floor: area(wx - .5, y0 + .03, wx + .5, y0 + .53, Z0 + .1), any: area(cx - TW / 2 + .08, ty - TH / 2 + .09, cx + TW / 2 - .08, ty - TH / 2 + .45, z + .075) }; };
+  return input;
 }
 
-// 섹션마다 놓인 상품. 처음에는 미리 그려 둔 그림을 보여 주고, 렌더러가 준비되면 이어받는다. 끌면 돌아간다
-export function createShelf(nodes) {
-  const N = innerWidth < 700 ? 400 : 480, cv = document.createElement('canvas'), R = makeRenderer(cv), S = new THREE.Scene(); lights(S, R, .8);
+// 섹션에 놓이는 상품 한 장을 그려서 그림으로 돌려준다. 언제 그릴지는 shelf.js가 정한다
+export function createPainter(cv) {
+  const R = makeRenderer(cv), S = new THREE.Scene(); lights(S, R, .8);
   const k = new THREE.DirectionalLight('#fff', 1.5); k.position.set(-2, 3, 4); S.add(k);
-  const cam = new THREE.PerspectiveCamera(22, 1, .1, 20), hold = new THREE.Group(); S.add(hold); cam.position.set(0, 0, DIST); cam.lookAt(0, 0, 0); R.setPixelRatio(1); R.setSize(N, N, false);
-  const list = [...nodes].map(node => ({ node, it: items.find(i => i.id === node.dataset.pack), c: null, ry: REST, rx: .06, v: 0, on: false, dirty: false, pack: null, drag: null, last: 0 }));
-  let raf = 0; const poke = () => { raf ||= requestAnimationFrame(loop); };
-  cv.addEventListener('webglcontextlost', e => e.preventDefault()); cv.addEventListener('webglcontextrestored', () => { lights(S, R, .8); list.forEach(o => { o.dirty = !!o.c; }); poke(); });
-  // 화면에서 멀어지면 캔버스 메모리를 돌려주고 그림으로 돌아간다
-  const see = new IntersectionObserver(es => es.forEach(e => { const o = list.find(o => o.node === e.target); o.on = e.isIntersecting; if (o.on) o.last = e.boundingClientRect.top; else if (o.c && !o.word) { o.c = null; o.ry = REST; o.v = 0; o.node.classList.remove('live'); o.node.width = o.node.height = 1; } }), { rootMargin: '200px' });
-  for (const o of list) {
-    see.observe(o.node);
-    o.node.addEventListener('pointerdown', e => { o.drag = e.clientX; o.node.setPointerCapture(e.pointerId); });
-    o.node.addEventListener('pointermove', e => { if (o.drag == null) return; o.v = (e.clientX - o.drag) * .011; o.ry += o.v; o.drag = e.clientX; o.dirty = true; poke(); });
-    o.node.addEventListener('face', e => { o.word = e.detail; (o.pack ||= makePack(o.it)).userData.face(e.detail); o.dirty = true; poke(); });
-    const up = () => { o.drag = null; poke(); }; o.node.addEventListener('pointerup', up); o.node.addEventListener('pointercancel', up);
-  }
-  const paint = (o, to) => { o.pack ||= makePack(o.it); hold.clear(); hold.add(o.pack); o.pack.position.y = -.31; hold.rotation.set(o.rx, o.ry, 0); R.render(S, cam); to.clearRect(0, 0, N, N); to.drawImage(cv, 0, 0); };
-  function loop() {
-    raf = 0; let more = false;
-    for (const o of list) {
-      if (!o.on) continue;
-      const y = o.node.getBoundingClientRect().top; if (!still.matches && Math.abs(y - o.last) > 1) { if (o.drag == null) o.ry += Math.max(-.2, Math.min(.2, (o.last - y) * .0022)); o.dirty = true; } o.last = y;
-      if (o.drag == null && Math.abs(o.v) > .002) { o.v *= .94; o.ry += o.v; o.dirty = true; }
-      else if (o.drag == null) { const d = Math.atan2(Math.sin(REST - o.ry), Math.cos(REST - o.ry)); if (Math.abs(d) > .004) { o.ry += d * .07; o.dirty = true; } }
-      if (!o.dirty) continue; o.dirty = false; more = true;
-      if (!o.c) { o.node.width = o.node.height = N; o.c = o.node.getContext('2d'); } paint(o, o.c); o.node.classList.add('live');
-    }
-    if (more) poke();
-  }
-  addEventListener('scroll', poke, { passive: true });
-  // 날아가는 상품을 다른 캔버스에 한 번 그린다
-  return { stamp(it, node) { const o = list.find(o => o.it === it) || { it, rx: .06 }; o.ry = REST; o.v = 0; o.dirty = true; node.width = node.height = N; paint(o, node.getContext('2d')); } };
+  const cam = new THREE.PerspectiveCamera(22, 1, .1, 20), hold = new THREE.Group(); S.add(hold); cam.position.set(0, 0, DIST); cam.lookAt(0, 0, 0); R.setPixelRatio(1); let N = 0; const packs = new Map();
+  cv.addEventListener('webglcontextlost', e => e.preventDefault()); cv.addEventListener('webglcontextrestored', () => lights(S, R, .8));
+  return ({ id, rx, ry, word, n }) => {
+    if (n !== N) R.setSize(N = n, n, false); let p = packs.get(id); if (!p) packs.set(id, p = makePack(items.find(i => i.id === id)));
+    if (word !== p.word) p.userData.face(p.word = word); hold.clear(); hold.add(p); p.position.y = -.31; hold.rotation.set(rx, ry, 0); R.render(S, cam);
+    return cv.transferToImageBitmap ? cv.transferToImageBitmap() : createImageBitmap(cv);
+  };
 }

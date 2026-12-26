@@ -1,4 +1,6 @@
 import { items, rows } from './items.js';
+import { createShelf } from './shelf.js';
+import spots from './capture/spots.json';
 const $ = s => document.querySelector(s), root = document.documentElement;
 const now = $('#now'), flood = $('#flood'), still = matchMedia('(prefers-reduced-motion: reduce)');
 const idle = now.textContent; let machine = null, busy = false;
@@ -20,13 +22,13 @@ function sound(k) {
 const got = [];
 function receipt(it) { $('#got').classList.add('some'); if (!got.includes(it)) got.push(it); $('.more').textContent = '하나 더 뽑기'; $('#got').replaceChildren(...got.map(i => { const d = document.createElement('div'), a = document.createElement('dt'), b = document.createElement('dd'); a.textContent = i.label; a.style.setProperty('--k', i.bg); b.textContent = rows.find(r => r.row === i.row).name; d.append(a, b); return d; })); }
 
-const canvas = $('#machine'), fly = $('#fly'), any = $('#any');
-let shelf = null, chosen = null, stop = false;
+const canvas = $('#machine'), stage = $('.stage'), poster = $('.poster'), fly = $('#fly'), any = $('#any'), byId = id => items.find(i => i.id === id) || null;
+let chosen = null, stop = false;
 // 접힌 프로젝트는 뽑거나 목록에서 고르면 펼친 채로 보여 준다
 const unfold = id => { const d = document.querySelector(`#${CSS.escape(id)}:is(.fold,.tile) details`); if (d) d.open = true; };
-addEventListener('click', e => { const h = e.target.closest('a[href^="#"]')?.getAttribute('href').slice(1); if (h) unfold(h); }); if (location.hash.length > 1) unfold(decodeURIComponent(location.hash.slice(1)));
+addEventListener('click', e => { const h = e.target.closest('a[href^="#"]')?.getAttribute('href').slice(1); if (!h) return; unfold(h); if (!SPOTS.includes('#' + h) && !busy) { const y = () => document.getElementById(h)?.scrollIntoView({ block: 'start' }); let moved = false; for (const n of ['wheel', 'touchmove']) addEventListener(n, () => { moved = true; }, { once: true, passive: true }); ready().then(() => { if (!moved) y(); }); } }); if (location.hash.length > 1) unfold(decodeURIComponent(location.hash.slice(1)));
 function land(it) { const e = document.getElementById(it.id); unfold(it.id); try { history.pushState(null, '', '#' + it.id); } catch {} e.scrollIntoView({ behavior: 'instant', block: 'start' }); e.querySelector('h2').focus({ preventScroll: true }); tint(); }
-const reset = () => { chosen = null; any.textContent = '랜덤으로 뽑기'; now.textContent = idle; machine?.show(null); machine?.hover(null); };
+const reset = () => { chosen = null; any.textContent = '랜덤으로 뽑기'; now.textContent = idle; machine?.show(null); machine?.tilt(null); };
 // 뽑는 도중에 다른 곳으로 가면 그 이동을 따른다
 for (const ev of ['popstate', 'hashchange', 'wheel', 'touchmove']) addEventListener(ev, () => { if (busy) stop = true; }, { passive: true });
 $('nav').addEventListener('click', () => { if (busy) stop = true; });
@@ -36,22 +38,24 @@ const SPOTS = ['#top', '#list', '#career', '#contact'];
 addEventListener('click', e => { const a = e.target.closest('a[href^="#"]'), h = a?.getAttribute('href'); if (!SPOTS.includes(h) || e.metaKey || e.ctrlKey || e.shiftKey) return; e.preventDefault(); if (location.hash) try { history.pushState(null, '', location.pathname + location.search); } catch {} if (h === '#contact') { feed?.cancel(); feed = null; printed = got.length; } document.querySelector(h).scrollIntoView({ block: 'start' }); tint(); });
 if (SPOTS.includes(location.hash)) { try { history.replaceState(null, '', location.pathname + location.search); } catch {} history.scrollRestoration = 'manual'; scrollTo(0, 0); addEventListener('load', () => { scrollTo(0, 0); history.scrollRestoration = 'auto'; }, { once: true }); }
 
+// 3D가 준비되기 전에도 바로 뽑는다. 그때는 정지 그림 위에서 상품 그림이 떨어져 나온다
+// 예시 화면이 채워지면 위쪽 섹션이 길어져 멈춘 자리가 밀린다. 그래서 옮겨 가기 전에 먼저 채운다
+let demos = null; const ready = () => demos ||= import('./demos.js').catch(() => {}), filled = () => Promise.race([ready(), new Promise(f => setTimeout(f, 2500))]);
 async function pick(it) {
-  if (busy) return; busy = true; stop = false; receipt(it);
-  if (!machine && !still.matches && !root.classList.contains('nogl')) { start(); await Promise.race([boot, new Promise(f => setTimeout(f, 3000))]); }
-  if (machine) shelve();
-  if (!machine || still.matches) { land(it); busy = false; if (machine) reset(); return; }
+  if (busy) return; ready(); busy = true; stop = false; receipt(it); wake();
+  if (still.matches || root.classList.contains('nogl')) { await filled(); land(it); busy = false; reset(); return; }
   now.textContent = it.label;
-  if (scrollY > $('.stage').offsetTop + 80) scrollTo({ top: 0, behavior: 'instant' });
-  shelf.stamp(it, fly);
+  if (scrollY > stage.offsetTop + 80) scrollTo({ top: 0, behavior: 'instant' });
   // 첫 화면과 똑같은 배경으로 덮고, 그 위에서 자판기만 움직인다
-  const hero = $('.hero'), top = scrollY; hero.style.height = hero.offsetHeight + 'px';
+  const hero = $('.hero'), top = scrollY, solid = canvas.classList.contains('on') && !!machine; hero.style.height = hero.offsetHeight + 'px';
   flood.style.cssText = `visibility:visible;top:${-top}px;height:${Math.max(hero.offsetHeight, innerHeight + top)}px;background:${getComputedStyle(hero).background}`; flood.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 180 });
   root.classList.add('vending');
-  await machine.vend(it, { sound, async handoff(it, cx, cy, size) {
-    if (stop) return; const b = canvas.getBoundingClientRect(), X = cx + b.left, Y = cy + b.top;
+  await (solid ? machine.vend(it, top, land3) : quick(it, land3));
+  async function land3(cx, cy, size) {
+    await filled();
+    if (stop) return; const X = cx, Y = cy;
     // 4. 배경은 그대로 두고, 그 뒤에서 섹션을 제자리에 놓는다
-    fly.style.cssText = `visibility:visible;width:${size}px;height:${size}px;left:${X - size / 2}px;top:${Y - size / 2}px`; await new Promise(f => requestAnimationFrame(() => requestAnimationFrame(f))); canvas.style.visibility = 'hidden';
+    fly.style.cssText = `visibility:visible;width:${size}px;height:${size}px;left:${X - size / 2}px;top:${Y - size / 2}px`; await new Promise(f => requestAnimationFrame(() => requestAnimationFrame(f))); canvas.style.visibility = poster.style.visibility = 'hidden';
     root.classList.remove('vending'); land(it);
     const sec = document.getElementById(it.id), home = sec.querySelector('canvas[data-pack]'), h = home.getBoundingClientRect(), hx = h.left + h.width / 2, hy = h.top + h.height / 2, k = h.width / size, dx = hx - X, dy = hy - Y;
     const parts = [...sec.querySelectorAll('header > div > *, .tile > div > *')], card = sec.querySelector('.demo, .shots'), wait = [];
@@ -66,18 +70,31 @@ async function pick(it) {
     const far = Math.hypot(Math.max(hx, innerWidth - hx), Math.max(hy, innerHeight - hy)) + 40;
     flood.style.setProperty('--x', hx + 'px'); flood.style.setProperty('--y', hy + top + 'px'); flood.classList.add('open');
     await flood.animate([{ '--r': h.width * .3 + 'px' }, { '--r': far + 'px' }], { duration: 440, easing: 'cubic-bezier(.3,0,.2,1)', fill: 'forwards' }).finished;
-  } });
-  [fly, flood].forEach(e => { e.getAnimations().forEach(a => a.cancel()); e.style.cssText = ''; }); flood.classList.remove('open'); hero.style.height = canvas.style.visibility = '';
-  root.classList.remove('vending'); busy = false; reset();
+  }
+  [fly, flood, poster].forEach(e => { e.getAnimations().forEach(a => a.cancel()); e.style.cssText = ''; }); flood.classList.remove('open'); hero.style.height = canvas.style.visibility = '';
+  root.classList.remove('vending', 'quick'); busy = false; if (up) canvas.classList.add('on'); reset();
 }
-function choose(it) { wake(); if (!it) return reset(); chosen = it; machine.show(it); machine.hover(it); now.textContent = it.label; any.textContent = '이 프로젝트 뽑기'; sound('key'); }
-function lucky() { wake(); const rest = items.filter(i => got.length ? !got.includes(i) : i.star), a = rest.length ? rest : items; pick(a[Math.floor(Math.random() * a.length)]); }
+// 날아가는 상품은 미리 그려 둔 그림을 쓴다
+async function wrap(it) { const pic = new Image(); pic.src = `pack-${it.id}.webp`; await Promise.race([pic.decode().catch(() => {}), new Promise(f => setTimeout(f, 1500))]); fly.width = fly.height = 400; if (pic.naturalWidth) fly.getContext('2d').drawImage(pic, 0, 0, 400, 400); }
+async function quick(it, handoff) {
+  const img = poster.querySelector('img'), b = img.getBoundingClientRect(), at = k => { const [x0, y0, x1, y1] = spots[wide() ? 'wide' : 'tall'][k]; return { x: b.left + (x0 + x1) / 2 * b.width, y: b.top + (y0 + y1) / 2 * b.height, h: (y1 - y0) * b.height }; };
+  await wrap(it);
+  // 상자는 그림 높이의 86%를 차지한다
+  const S = Math.min(innerHeight * .47, innerWidth * .9), X = innerWidth / 2, Y = innerHeight / 2, a = at(it.id), z = at('floor'), k = a.h / .86 / S, to = (x, y, s, r) => `translate(${x - X}px,${y - Y}px) scale(${s}) rotate(${r}deg)`;
+  fly.style.cssText = `visibility:visible;width:${S}px;height:${S}px;left:${X - S / 2}px;top:${Y - S / 2}px`; root.classList.add('quick'); sound('motor'); setTimeout(sound, 560, 'thud'); setTimeout(sound, 760, 'flap');
+  poster.animate([{ transform: 'none', easing: 'cubic-bezier(.6,0,1,.6)' }, { transform: `translateY(${innerHeight * 1.1}px)` }], { duration: 480, delay: 760, fill: 'forwards' });
+  const run = fly.animate([{ transform: to(a.x, a.y, k, 0) }, { transform: to(a.x, a.y, k * 1.14, 0), offset: .17, easing: 'cubic-bezier(.5,0,1,.6)' }, { transform: to(a.x, z.y, k * 1.14, -90), offset: .45, easing: 'ease-out' }, { transform: to(a.x, z.y - a.h * .16, k * 1.14, -84), offset: .52, easing: 'ease-in' }, { transform: to(a.x, z.y, k * 1.14, -90), offset: .6, easing: 'cubic-bezier(.3,0,.15,1)' }, { transform: 'none' }], { duration: 1240 });
+  hurry = () => run.finish(); await run.finished.catch(() => {}); hurry = null; await handoff(X, Y, S);
+}
+let hurry = null; const wide = () => innerWidth > 640 && stage.clientWidth > 300;
+function choose(it) { wake(); if (!it) return reset(); chosen = it; machine?.show(it); machine?.tilt(it); now.textContent = it.label; any.textContent = '이 프로젝트 뽑기'; sound('key'); }
+function lucky() { const rest = items.filter(i => got.length ? !got.includes(i) : i.star), a = rest.length ? rest : items; pick(a[Math.floor(Math.random() * a.length)]); }
 any.onclick = () => chosen ? pick(chosen) : lucky();
 
 // 처음 몇 초 동안 아무것도 하지 않으면 상품이 하나씩 앞으로 나온다
-let teaser = 0, teasing = false; const wake = () => { clearInterval(teaser); teaser = -1; };
-addEventListener('pointermove', e => { if (teaser > 0 && e.target === canvas) wake(); }); addEventListener('scroll', () => teaser > 0 && (wake(), machine.hover(null)), { passive: true, once: true });
-function tease() { if (still.matches || teaser < 0) return; let i = 0; const order = ['luluat', 'evpay', 'migrate', 'nova'].map(id => items.find(i => i.id === id)); teaser = setInterval(() => { if (busy || chosen) return wake(); if (i === order.length) { wake(); return machine.hover(null); } teasing = true; machine.hover(order[i++]); teasing = false; }, 1300); }
+let teaser = 0; const wake = () => { clearInterval(teaser); teaser = -1; };
+addEventListener('pointermove', e => { if (teaser > 0 && stage.contains(e.target)) wake(); }); addEventListener('scroll', () => teaser > 0 && (wake(), machine.tilt(null)), { passive: true, once: true });
+function tease() { if (still.matches || teaser < 0) return; let i = 0; const order = ['luluat', 'evpay', 'migrate', 'nova'].map(id => items.find(i => i.id === id)); teaser = setInterval(() => { if (busy || chosen) return wake(); if (i === order.length) { wake(); return machine.tilt(null); } machine.tilt(order[i++]); }, 1300); }
 
 // 상단 바와  지금 보이는 섹션 색을 따라간다
 const secs = [...document.querySelectorAll('.hero,.list,.case,.tile,.end')], meta = document.createElement('meta'); meta.name = 'theme-color'; document.head.append(meta); let lastBg = '';
@@ -117,20 +134,63 @@ function watch() {
 }
 addEventListener('scroll', watch, { passive: true }); addEventListener('resize', watch); watch();
 
-// 첫 화면은 정지 그림으로 바로 보여 주고, 3D는 그 뒤에 받아서 바꿔 끼운다
-let begin; const boot = new Promise(f => { begin = f; }).then(async () => {
-  try {
-    const glyphs = '이순명랜덤으로뽑기처음으로나오는중꺼내는곳카드Product Engineer할래말래' + items.map(i => i.label + i.line).join('') + '룰루랩에바디벨로퍼그룹개인 프로젝트';
-    scene = (await Promise.all([import('./scene.js'), document.fonts.load('700 40px "Pretendard Variable"', glyphs).catch(() => {})]))[0];
-    machine = await scene.createMachine(canvas, { onHover: it => { if (busy || chosen || teasing) return; now.textContent = it ? it.label : idle; if (it) wake(); machine?.show(it); }, onTouch: it => { if (it && it === chosen) { sound('key'); pick(it); } else choose(it); }, onPick: it => { wake(); sound('key'); pick(it); }, onAny: () => { sound('key'); lucky(); }, onKey: () => { wake(); sound('key'); } });
-    rest1(shelve); setTimeout(tease, 2200);
-  } catch (e) { console.error(e); root.classList.add('nogl'); now.textContent = '아래 목록에서 골라 보세요'; $('#snd').hidden = true; }
+// 첫 화면은 정지 그림으로 바로 보여 주고, 3D는 워커에서 준비해 바꿔 끼운다. 그동안에도 화면은 멈추지 않는다
+let shelf = null, up = false, ended = null, landing = null; const rest1 = f => window.requestIdleCallback ? requestIdleCallback(f, { timeout: 1500 }) : setTimeout(f, 200);
+const area = () => { const c = canvas.getBoundingClientRect(), b = stage.getBoundingClientRect(); return { W: canvas.clientWidth, H: canvas.clientHeight, x: b.left - c.left, y: b.top - c.top, w: b.width, h: b.height, dpr: devicePixelRatio, wide: wide() }; };
+const giveUp = () => { root.classList.add('nogl'); now.textContent = '아래 목록에서 골라 보세요'; $('#snd').hidden = true; };
+// 워커에서 WebGL을 쓸 수 있으면 워커로, 아니면 같은 코드를 여기서 돌린다
+async function connect() {
+  // 워커가 뜨는 동안 자판기 글꼴을 미리 받아 둔다
+  document.fonts.load('700 40px "Pretendard Variable"', 'A').catch(() => {});
+  if (canvas.transferControlToOffscreen && window.Worker) try {
+    const w = new Worker(STAGE, { type: 'module' });
+    if (await new Promise(ok => { w.onmessage = e => ok(e.data.ok); w.onerror = () => ok(false); })) return [w, canvas.transferControlToOffscreen()];
+    w.terminate();
+  } catch {}
+  await document.fonts.load('700 40px "Pretendard Variable"', items.map(i => i.label + i.line).join('') + rows.map(r => r.name).join('') + '처음으로나오는중꺼내는곳카드Product Engineer').catch(() => {});
+  const c = new MessageChannel(); (await import(new URL(STAGE, document.baseURI).href)).attach(c.port2, canvas); return [c.port1, null];
+}
+async function start() {
+  const [port, off] = await connect(), post = (t, m = {}) => port.postMessage({ t, ...m }), key = it => ({ id: it?.id });
+  const on = {
+    on() {
+      up = true; if (!busy) canvas.classList.add('on'); if (machine) return;
+      machine = { show: it => post('show', key(it)), tilt: it => post('tilt', key(it)), async vend(it, top, handoff) {
+        const flat = wrap(it); shelf.rest(it.id); canvas.classList.add('full'); if (top) canvas.animate([{ transform: `translateY(${-top}px)` }, { transform: 'none' }], { duration: 500, easing: 'ease-in-out' });
+        landing = async m => { await flat; await handoff(m.x, m.y, m.size); post('landed'); }; post('vend', { id: it.id, vh: innerHeight }); await new Promise(ok => { ended = ok; }); canvas.classList.remove('full');
+      } };
+      shelf = createShelf(document.querySelectorAll('canvas[data-pack]'), port, still); if (chosen) { machine.show(chosen); machine.tilt(chosen); } for (const f of late.splice(0)) f(); setTimeout(tease, 2200); rest1(ready);
+    },
+    off() { up = false; canvas.classList.remove('on'); if (busy) { ended?.(); } },
+    fail: giveUp, done() { ended?.(); }, painted: m => shelf.painted(m), handoff: m => landing(m), sound: m => sound(m.k), cursor: m => { stage.style.cursor = m.on ? 'pointer' : ''; },
+    hover({ id }) { const it = byId(id); if (busy || chosen) return; now.textContent = it ? it.label : idle; if (it) wake(); machine.show(it); },
+    touch: m => { const it = byId(m.id); if (it && it === chosen) { sound('key'); pick(it); } else choose(it); }, pick: m => { sound('key'); pick(byId(m.id)); }, any() { sound('key'); lucky(); }, key() { wake(); sound('key'); },
+  };
+  port.onmessage = e => on[e.data.t]?.(e.data); if (off) port.onerror = () => { if (!machine) giveUp(); };
+  // 워커에는 이 문서의 글꼴이 없어서 주소를 넘긴다
+  const fonts = off ? [...document.styleSheets].flatMap(s => { try { return [...s.cssRules]; } catch { return []; } }).filter(r => r instanceof CSSFontFaceRule).map(r => [r.style.getPropertyValue('src'), r.style.getPropertyValue('unicode-range')]).slice(0, 2) : null;
+  port.postMessage({ t: 'init', canvas: off, area: area(), fonts }, off ? [off] : []);
+  const size = () => { if (!busy) post('size', { area: area() }); }; const ro = new ResizeObserver(size); ro.observe(canvas); ro.observe(stage);
+  new IntersectionObserver(e => post('see', { on: e.at(-1).isIntersecting || busy })).observe(stage);
+  const send = (t, e, m = {}) => { const c = canvas.getBoundingClientRect(); post(t, { x: e.clientX - c.left, y: e.clientY - c.top, ...m }); };
+  stage.addEventListener('pointermove', e => { if (machine && e.pointerType !== 'touch') send('move', e, { still: still.matches }); });
+  stage.addEventListener('pointerdown', e => machine && send('down', e)); stage.addEventListener('pointerleave', () => post('leave')); for (const n of ['pointerup', 'pointercancel']) addEventListener(n, () => post('up'));
+  tap = e => send('click', e, { touch: e.pointerType === 'touch' });
+  canvas.addEventListener('click', () => post('skip'));
+}
+let tap = null; const late = [];
+stage.addEventListener('click', e => {
+  if (busy) return; if (machine && up) return tap(e);
+  // 3D가 아직이면 정지 그림에서 누른 상품을 찾는다. 회사 목록처럼 화면이 바뀌어야 하는 것은 준비되는 대로 이어서 한다
+  const b = poster.querySelector('img').getBoundingClientRect(), x = (e.clientX - b.left) / b.width, y = (e.clientY - b.top) / b.height, near = Object.entries(spots[wide() ? 'wide' : 'tall']).find(([k, [x0, y0, x1, y1]]) => k !== 'floor' && x > x0 - .01 && x < x1 + .01 && y > y0 - .01 && y < y1 + .01);
+  if (!near) { late.length = 0; late.push(() => tap(e)); return; } if (near[0] === 'any') { sound('key'); return lucky(); }
+  const it = byId(near[0]); if (e.pointerType !== 'touch' || it === chosen) { sound('key'); pick(it); } else choose(it);
 });
-let scene = null; const rest1 = f => window.requestIdleCallback ? requestIdleCallback(f, { timeout: 1500 }) : setTimeout(f, 200);
-function start() { begin(); } function shelve() { shelf ||= scene.createShelf(document.querySelectorAll('canvas[data-pack]')); }
-if (document.readyState === 'complete') rest1(start); else addEventListener('load', () => rest1(start), { once: true });
+addEventListener('click', () => { if (busy) hurry?.(); }, true);
+const go = () => start().catch(e => { console.error(e); giveUp(); });
+if (document.readyState === 'complete') rest1(go); else addEventListener('load', () => rest1(go), { once: true });
 
 // 상품 그림과 데모는 가까워지면 불러온다
 const near = (sel, fn, m) => { const o = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { o.unobserve(e.target); fn(e.target); } }), { rootMargin: m }); document.querySelectorAll(sel).forEach(e => o.observe(e)); };
 near('canvas[data-pack]', e => e.style.setProperty('--p', `url(pack-${e.dataset.pack}.webp)`), '900px');
-let demos = null; near('.demo,[data-flip]', () => { demos ||= import('./demos.js'); }, '1200px');
+near('.demo,[data-flip]', ready, '1200px');

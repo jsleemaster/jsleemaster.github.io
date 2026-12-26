@@ -38,9 +38,11 @@ if (SPOTS.includes(location.hash)) { try { history.replaceState(null, '', locati
 
 async function pick(it) {
   if (busy) return; busy = true; stop = false; receipt(it);
+  if (!machine && !still.matches && !root.classList.contains('nogl')) { start(); await Promise.race([boot, new Promise(f => setTimeout(f, 3000))]); }
+  if (machine) shelve();
   if (!machine || still.matches) { land(it); busy = false; if (machine) reset(); return; }
   now.textContent = it.label;
-  if (scrollY > canvas.offsetTop + 80) scrollTo({ top: 0, behavior: 'instant' });
+  if (scrollY > $('.stage').offsetTop + 80) scrollTo({ top: 0, behavior: 'instant' });
   shelf.stamp(it, fly);
   // 첫 화면과 똑같은 배경으로 덮고, 그 위에서 자판기만 움직인다
   const hero = $('.hero'), top = scrollY; hero.style.height = hero.offsetHeight + 'px';
@@ -115,9 +117,20 @@ function watch() {
 }
 addEventListener('scroll', watch, { passive: true }); addEventListener('resize', watch); watch();
 
-try {
-  const glyphs = '이순명랜덤으로뽑기처음으로나오는중꺼내는곳카드Product Engineer할래말래' + items.map(i => i.label + i.line).join('') + '룰루랩에바디벨로퍼그룹개인 프로젝트';
-  const [{ createMachine, createShelf }] = await Promise.all([import('./scene.js'), ...[550, 600, 650, 750, 800, 850].map(w => document.fonts.load(`${w} 40px "Pretendard Variable"`, glyphs).catch(() => {}))]);
-  machine = createMachine($('#machine'), { onHover: it => { if (busy || chosen || teasing) return; now.textContent = it ? it.label : idle; if (it) wake(); machine?.show(it); }, onTouch: it => { if (it && it === chosen) { sound('key'); pick(it); } else choose(it); }, onPick: it => { wake(); sound('key'); pick(it); }, onAny: () => { sound('key'); lucky(); }, onKey: () => { wake(); sound('key'); } });
-  shelf = createShelf(document.querySelectorAll('canvas[data-pack]'), document.querySelectorAll('canvas[data-mini]')); setTimeout(tease, 2200);
-} catch (e) { console.error(e); root.classList.add('nogl'); now.textContent = '아래 목록에서 골라 보세요'; $('#snd').hidden = true; }
+// 첫 화면은 정지 그림으로 바로 보여 주고, 3D는 그 뒤에 받아서 바꿔 끼운다
+let begin; const boot = new Promise(f => { begin = f; }).then(async () => {
+  try {
+    const glyphs = '이순명랜덤으로뽑기처음으로나오는중꺼내는곳카드Product Engineer할래말래' + items.map(i => i.label + i.line).join('') + '룰루랩에바디벨로퍼그룹개인 프로젝트';
+    scene = (await Promise.all([import('./scene.js'), document.fonts.load('700 40px "Pretendard Variable"', glyphs).catch(() => {})]))[0];
+    machine = await scene.createMachine(canvas, { onHover: it => { if (busy || chosen || teasing) return; now.textContent = it ? it.label : idle; if (it) wake(); machine?.show(it); }, onTouch: it => { if (it && it === chosen) { sound('key'); pick(it); } else choose(it); }, onPick: it => { wake(); sound('key'); pick(it); }, onAny: () => { sound('key'); lucky(); }, onKey: () => { wake(); sound('key'); } });
+    rest1(shelve); setTimeout(tease, 2200);
+  } catch (e) { console.error(e); root.classList.add('nogl'); now.textContent = '아래 목록에서 골라 보세요'; $('#snd').hidden = true; }
+});
+let scene = null; const rest1 = f => window.requestIdleCallback ? requestIdleCallback(f, { timeout: 1500 }) : setTimeout(f, 200);
+function start() { begin(); } function shelve() { shelf ||= scene.createShelf(document.querySelectorAll('canvas[data-pack]')); }
+if (document.readyState === 'complete') rest1(start); else addEventListener('load', () => rest1(start), { once: true });
+
+// 상품 그림과 데모는 가까워지면 불러온다
+const near = (sel, fn, m) => { const o = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { o.unobserve(e.target); fn(e.target); } }), { rootMargin: m }); document.querySelectorAll(sel).forEach(e => o.observe(e)); };
+near('canvas[data-pack]', e => e.style.setProperty('--p', `url(pack-${e.dataset.pack}.webp)`), '900px');
+let demos = null; near('.demo,[data-flip]', () => { demos ||= import('./demos.js'); }, '1200px');

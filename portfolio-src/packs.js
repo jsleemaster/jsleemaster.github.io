@@ -24,19 +24,24 @@ const P = {
   wiki: 'M26 36h148v100H92l-38 34v-34H26ZM66 86v2M100 86v2M134 86v2',
 };
 export function icon(c, id, x, y, s, col, lw = 15) { c.save(); c.translate(x - s / 2, y - s / 2); c.scale(s / 200, s / 200); c.strokeStyle = col; c.lineWidth = lw; c.lineCap = c.lineJoin = 'round'; c.stroke(new Path2D(P[id])); c.restore(); }
-const tex = c => { const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t; };
+export const tex = c => { const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t; };
 export const BOX = { w: .5, h: .62, d: .2 };
-const geo = new RoundedBoxGeometry(BOX.w, BOX.h, BOX.d, 3, .01);
-function front(c, it, word) {
-  const W = 480, H = 595; c.fillStyle = it.bg; c.fillRect(0, 0, W, H); if (it.band) { c.fillStyle = it.band; c.fillRect(0, H * .84, W, H * .16); }
-  if (word) { c.fillStyle = it.fg; c.font = `850 190px ${F}`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(word, W / 2, H * .5); } else icon(c, it.id, W / 2, H * (it.band ? .42 : .5), W * .62, it.fg);
+// 옆면도 앞면 그림의 바탕색 자리를 읽게 해서, 상자 하나를 재질 하나로 한 번에 그린다
+export function packGeometry(seg, spot = [.04, .5], cell = [0, 0, 1, 1]) {
+  const g = new RoundedBoxGeometry(BOX.w, BOX.h, BOX.d, seg, .01), uv = g.attributes.uv, face = new Uint8Array(uv.count);
+  g.groups.forEach(r => face.fill(r.materialIndex, r.start, r.start + r.count)); g.clearGroups();
+  for (let i = 0; i < uv.count; i++) { const f = face[i] > 3, u = f ? uv.getX(i) : spot[0], v = f ? uv.getY(i) : spot[1]; uv.setXY(i, cell[0] + u * cell[2], cell[1] + v * cell[3]); }
+  return g.translate(0, BOX.h / 2, 0);
+}
+export const packMaterial = map => new THREE.MeshStandardMaterial({ map, roughness: .47 });
+let geo;
+export function front(c, it, W, H, word) {
+  c.fillStyle = it.bg; c.fillRect(0, 0, W, H); if (it.band) { c.fillStyle = it.band; c.fillRect(0, H * .84, W, H * .16); }
+  if (word) { c.fillStyle = it.fg; c.font = `850 ${W * .4}px ${F}`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(word, W / 2, H * .5); } else icon(c, it.id, W / 2, H * (it.band ? .42 : .5), W * .62, it.fg);
 }
 export function makePack(it) {
-  const cn = document.createElement('canvas'); cn.width = 480; cn.height = 595; const c = cn.getContext('2d'); front(c, it); const map = tex(cn), g = new THREE.Group();
-  const m = o => new THREE.MeshPhysicalMaterial({ roughness: .5, clearcoat: .15, ...o }), s = m({ color: it.bg }), f = m({ map }), o = new THREE.Mesh(geo, [s, s, s, s, f, f]);
-  o.position.y = BOX.h / 2; o.castShadow = o.receiveShadow = true; g.add(o); g.userData = { item: it, face(w) { front(c, it, w); map.needsUpdate = true; } }; return g;
+  const cn = document.createElement('canvas'); cn.width = 480; cn.height = 595; const c = cn.getContext('2d'); front(c, it, 480, 595); const map = tex(cn);
+  const o = new THREE.Mesh(geo ||= packGeometry(3), packMaterial(map)); o.castShadow = o.receiveShadow = true;
+  o.userData = { item: it, face(w) { front(c, it, 480, 595, w); map.needsUpdate = true; } }; return o;
 }
-const live = [];
-export const canvasTexture = (w, h, draw) => { const cn = document.createElement('canvas'); cn.width = w; cn.height = h; const x = cn.getContext('2d'); x.save(); draw(x, w, h); const t = tex(cn); t.redraw = () => { x.restore(); x.save(); x.clearRect(0, 0, w, h); draw(x, w, h); t.needsUpdate = true; }; live.push(t); return t; };
-// 글꼴이 늦게 오면 이미 그린 글자를 다시 그린다
-export const redrawAll = () => live.forEach(t => t.redraw());
+export const canvasTexture = (w, h, draw) => { const cn = document.createElement('canvas'); cn.width = w; cn.height = h; const x = cn.getContext('2d'); x.save(); draw(x, w, h); const t = tex(cn); t.redraw = () => { x.restore(); x.save(); x.clearRect(0, 0, w, h); draw(x, w, h); t.needsUpdate = true; }; return t; };

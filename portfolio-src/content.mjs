@@ -1,0 +1,66 @@
+import fs from 'fs'; import { execFileSync } from 'child_process';
+import { items, rows, stars } from './items.js';
+const V = new URL('./img/', import.meta.url).pathname, by = Object.fromEntries(items.map(i => [i.id, i]));
+const dim = f => execFileSync('ffprobe', ['-v', 'error', '-show_entries', 'stream=width,height', '-of', 'csv=p=0', V + f]).toString().trim().split(',');
+const img = (f, alt) => { const [w, h] = dim(f); return `<img src="${f.replace(/\.\w+$/, '.webp')}" width="${w}" height="${h}" alt="${alt}" loading="lazy">`; };
+const shots = (list, cap = '') => `<div class="shots" tabindex="0" role="group" aria-label="화면 이미지">${list.map(([f, a]) => `<figure><button type="button" class="zoom">${img(f, a)}</button></figure>`).join('')}</div>${cap ? `<p class="cap">${cap}</p>` : ''}`;
+const demo = (id, title, how, body) => `<div class="demo" id="demo-${id}"><div class="demo-h"><span>예시</span><h3>${title}</h3><p>${how}</p></div>${body}</div>`;
+const seg = (name, a, b, on = 0) => `<div class="seg" role="group"><button type="button" data-${name}="0" aria-pressed="${!on}">${a}</button><button type="button" data-${name}="1" aria-pressed="${!!on}">${b}</button></div>`;
+// 섹션에 바로 보이는 한 줄. 나머지는 '자세히' 안에 둔다
+const KEY = { luluat: 'MVP 1.0, 2026년 11월 운영 출시', migrate: '첫 커밋 후 약 9일 만에 운영 전환', spec: '2일 만에 만들어 사내 배포', nova: '백엔드 스펙 변경을 컴파일 단계에서 검출', evpay: '보이는 영역만 조회해 지도 렌더링 부담 감소', sticker: '10영업일 안에 설계하고 구현', gate: '성인인증부터 결제, 상품 배출까지 무인 처리', ifa: '약 16만 명 방문 데이터 실시간 표시', resort: '배치도에 실시간 사용 상태 표시', therapy: '예약, 직원 호출, 서명패드 구현', momu: '단독 개발해 Android와 iOS에 배포', style: '빌드 속도 50% 개선' };
+const S = (id, { title, meta, points, stack, d = '', s = '' }) => { const it = by[id], cut = meta.indexOf('. '), when = cut < 0 ? meta : meta.slice(0, cut), role = cut < 0 ? '' : meta.slice(cut + 2);
+  const head = `<header><div><h2 tabindex="-1">${title || it.label}</h2><p class="sub">${it.line}</p><p class="key">${KEY[id]}</p><p class="meta">${when}${role ? `<span>${role}</span>` : ''}</p></div><canvas data-pack="${id}" aria-hidden="true"></canvas></header>`, facts = `<ul>${points.map(p => `<li>${p}</li>`).join('')}<li>${stack}</li></ul>`;
+  return it.star ? `<section class="case" id="${id}"><div class="wrap">
+${head}
+${d}</div>
+${s}<div class="wrap"><details><summary>자세히</summary>${facts}</details></div>
+</section>` : `<section class="case fold" id="${id}"><div class="wrap">
+${head}
+<details><summary>자세히</summary>${d}${s}${facts}</details></div>
+</section>`; };
+
+const cases = [
+S('luluat', { meta: '룰루랩, 2026.08 ~ 현재. 웹, 어드민, API 단독 개발', points: ['영미권 방문객이 시술 가격을 비교하고 상담을 신청하는 웹. MVP 1.0을 2026년 11월 운영 출시', '「검수 완료·운영 대기」 단계 제안. PO 승인 후 릴리스 범위의 기준으로 사용', '검증 안 된 기능은 릴리스에서 제외, 요청 없이 생긴 화면은 삭제', '배포 전 AI 에이전트가 자기 구현을 반박하게 해 DB 변경 누락과 배포 순서 오류를 운영 전에 수정'], stack: 'Next.js, Go, PostgreSQL, AWS, GitLab CI, BigQuery, GA4, Claude Code, Codex',
+  d: demo('gate', '운영에 내보낼 작업 고르기', '먼저 배포해 보고, 단계를 켠 뒤 다시 배포해 보세요.', `<div class="bar">${seg('gate', '단계 없음', '「검수 완료·운영 대기」')}<button type="button" class="go" data-ship>운영에 배포</button></div><div class="lanes"><div><b>테스트 서버</b><ul data-from></ul></div><div><b>운영</b><ul data-to></ul></div></div><output></output>`),
+  s: shots([['luluat-tr.jpg', '시술 목록과 시작 가격'], ['luluat-price.jpg', '같은 시술의 병원별 가격'], ['luluat-clin.jpg', '병원 목록']], '<a class="go" href="https://www.lulu-at.com/en">사이트 보기</a>') }),
+S('migrate', { title: 'luluat 서버 이관', meta: '룰루랩, 2026. 단독 진행', points: ['팀이 쓰는 AWS 환경에 맞춰 Go API와 ECS, RDS, S3로 이관', '기존 구현과 새 구현에 같은 입력을 넣어 결과 비교', '전환 판정은 스크립트로 자동화', '첫 커밋 후 약 9일 만에 운영 전환'], stack: 'Go, PostgreSQL, AWS ECS, RDS, S3',
+  d: demo('diff', '기존 서버와 새 서버 결과 비교', '새 서버에 버그를 넣어 보세요.', `<div class="bar"><label class="field">검색어<input id="diff-q" value=" Laser " autocomplete="off" spellcheck="false"></label><label class="sw"><input type="checkbox" id="diff-bug"><span></span>새 서버에 버그 넣기</label></div><div class="lanes code2"><div><b>기존 구현, Supabase</b><pre data-old></pre></div><div><b>새 구현, Go</b><pre data-new></pre></div></div><output></output>`) }),
+S('spec', { title: 'spec MCP 서버', meta: '룰루랩, 2026', points: ['Figma와 Notion에 흩어진 정책과 기획서를 HTML 문서 하나로 통합', 'Claude와 ChatGPT가 이 문서를 근거로 답하는 MCP 서버를 2일 만에 만들어 사내 배포', 'Claude와 Codex의 규칙이 엇갈려 같은 규칙 파일을 읽게 통일'], stack: 'MCP, Claude Code, Codex',
+  d: demo('spec', '기획서 수정과 답변 확인', '기획서를 고쳐 보세요.', `<div class="lanes"><div><b>기획서 (예시)</b><div class="paper"><p>상담 신청</p><label>신청 취소 기한<input id="spec-a" value="상담 하루 전까지"></label><label>답변 언어<input id="spec-b" value="영어"></label><label>가격 표시<input id="spec-c" value="원화와 달러를 같이"></label></div></div><div><b>Claude, ChatGPT</b><div class="chips" data-qs></div><div class="chat" aria-live="polite"></div></div></div>`) }),
+S('nova', { title: 'NOVA Backoffice', meta: '에바, 2026.02 ~ 2026.07. 프론트엔드 1명, 백엔드 2명', points: ['충전기, 충전소, 정산 운영에 쓰는 테이블, 지도, 차트, 폼 화면 설계와 구현', 'OpenAPI codegen과 strict typecheck로 백엔드 스펙 변경을 컴파일 단계에서 검출', 'AG Grid, drag-and-drop, React Hook Form과 Zod로 입력과 검증 규칙 분리', '기획 검토부터 구현, 테스트, 시각 검증까지 잇는 Claude Code 개발 워크플로우 구축'], stack: 'React, TypeScript, TanStack Query, Zustand, AG Grid, React Hook Form, Zod',
+  d: demo('types', '백엔드가 필드 이름을 바꾸면', 'codegen을 꺼 보세요.', `<div class="bar"><div class="chips" data-f></div><label class="sw"><input type="checkbox" id="types-on" checked><span></span>OpenAPI codegen</label></div><div class="lanes"><div><b>화면 코드</b><pre class="ts"></pre></div><div><b>운영 화면</b><div class="card"></div></div></div><output></output>`),
+  s: shots([['nova-dashboard.jpg', '운영 현황 대시보드'], ['nova-map.jpg', '이동형 충전기 관제 지도']]) }),
+S('evpay', { meta: '에바, 2024.07 ~ 2026.01. 앱 프론트엔드, 스토어 배포', points: ['네이버 지도 충전소 찾기. 줌 레벨별 마커, 커넥터·충전 속도·요금 필터', '지도에 보이는 영역만 조회하고 마커를 캐싱해 렌더링 부담 감소', 'GetX 전역 상태가 어디서 호출되는지 알기 어려워 Riverpod과 Clean Architecture로 전환', 'iOS Dynamic Island 충전 상태 표시, Android·iOS 빌드와 스토어 배포 자동화'], stack: 'Flutter, Riverpod, GitHub Actions, Fastlane, Xcode Cloud',
+  d: demo('map', '지도 영역 기준 조회', '지도를 끌거나 "지도 전체"로 바꿔 보세요.', `<div class="bar">${seg('area', '지도 전체', '보이는 영역만', 1)}<div class="chips" data-fl><button type="button" aria-pressed="false" data-k="0">급속</button><button type="button" aria-pressed="false" data-k="1">완속</button></div></div><div class="map"><canvas tabindex="0" role="application" aria-label="충전소 지도. 방향키로 이동, 더하기와 빼기로 확대"></canvas><div class="zoomer"><button type="button" aria-label="확대">+</button><button type="button" aria-label="축소">−</button></div></div><div class="meter"><span></span></div><output></output>`),
+  s: shots([['evpay-map.jpg', '충전소 검색'], ['evpay-qr.jpg', 'QR코드로 충전 시작'], ['evpay-number.jpg', '충전기 번호 입력'], ['evpay-history.jpg', '충전 이력']], '<a class="go" href="https://play.google.com/store/apps/details?id=kr.co.evar.evpay">Google Play에서 보기</a>') }),
+S('sticker', { title: 'EVAR 스티커 에디터', meta: '에바, 2026.07. 설계와 구현', points: ['충전기 스티커 커스텀 에디터를 10영업일 안에 설계하고 구현', '캔버스 편집 UI, 입력 검증, API 타입 계약 동기화', '단위 테스트와 E2E 테스트 환경 구성'], stack: 'React, TypeScript, Konva',
+  d: demo('sticker', '충전기 꾸미기', '스티커를 끌어다 붙여 보세요.', `<div class="bar"><div class="chips" data-add></div><label class="field">문구<input id="sticker-t" maxlength="10" value="천천히 충전"></label><button type="button" class="go" data-text>문구 붙이기</button></div><div class="board"><svg viewBox="0 0 600 420" role="group" aria-label="스티커를 붙이는 충전기"><rect width="600" height="420" fill="#eef0f2"/><ellipse cx="300" cy="396" rx="190" ry="14" fill="#d5dade"/><path d="M412 150c96 0 92 220 20 220" fill="none" stroke="#1d2126" stroke-width="12" stroke-linecap="round"/><rect x="190" y="26" width="220" height="370" rx="34" fill="#fff"/><path d="M376 26h0a34 34 0 0 1 34 34v302a34 34 0 0 1-34 34z" fill="#e2e6e9"/><rect x="222" y="58" width="132" height="70" rx="12" fill="#1d2126"/><path d="M294 66l-26 34h18l-6 22 28-36h-18z" fill="#ff5a1f"/><rect x="396" y="132" width="34" height="58" rx="10" fill="#1d2126"/><g data-st></g></svg></div><output></output>`) }),
+S('gate', { title: '전담GATE 무인24', meta: '디벨로퍼그룹, 2023.08 ~ 2023.09. 키오스크 화면 개발', points: ['성인인증, 결제, 상품 배출까지 직원 없이 끝나는 키오스크', '모바일 신분증, 신분증 스캐너, KCP 본인인증을 하나의 인증 단계로 통합', '결제 후 WebSocket으로 배출 요청, 서버 검증을 거쳐 기기에서 배출', '1+1 상품을 서로 다른 상품으로 고르면 재고 확인이 빠지던 문제 수정'], stack: 'Next.js, TypeScript, Koa.js, WebSocket',
+  d: demo('stock', '1+1인데 하나가 품절이라면', '딸기와 멜론을 골라 결제해 보세요.', `<div class="bar">${seg('fix', '고치기 전', '고친 뒤')}</div><div class="fl" data-fl></div><div class="slots2"><div></div><div></div></div><button type="button" class="go" data-pay>결제</button><output></output>`),
+  s: shots([['gate-main.jpg', '상품 목록'], ['gate-auth.jpg', '성인인증 방법 선택'], ['gate-pay.jpg', '결제 방식 선택'], ['gate-roulette.jpg', '룰렛 이벤트']]) }),
+S('ifa', { meta: '디벨로퍼그룹, 2023.08 ~ 2023.11. 모바일 참여 화면, 관리자 화면', points: ['QR 참여, 당첨 처리, 중복 참여 방지 구현', '약 16만 명 방문 데이터를 5초 간격으로 갱신되는 차트와 표로 표시', '프론트엔드와 백엔드의 시간 기준이 달라 생긴 당첨 오류를 독일 현지 시간으로 맞춰 해결'], stack: 'Next.js, TypeScript, Koa.js',
+  d: demo('tz', '베를린과 서울의 날짜 차이', '시간을 움직여 보세요.', `<div class="clocks"><div><b>베를린</b><svg viewBox="-60 -60 120 120" aria-hidden="true"></svg><p data-be></p></div><div><b>서울</b><svg viewBox="-60 -60 120 120" aria-hidden="true"></svg><p data-se></p></div></div><input type="range" id="tz-r" min="600" max="1200" step="5" value="1080" aria-label="베를린 시각"><div class="bar">${seg('tz', '두 기준이 섞임', '독일 시간으로 통일')}</div><output></output>`),
+  s: shots([['ifa-admin.jpg', '관리자 대시보드'], ['ifa-mobile.jpg', '당첨 안내']]) }),
+S('resort', { meta: '디벨로퍼그룹, 2023.05 ~ 2023.06. 프론트엔드, 백엔드 개발', points: ['수영장 이용권 판매, 평상·사물함 대여 키오스크와 관리자 화면', '시설 배치도에 실시간 사용 상태 표시', '현금 결제를 취소해도 예약이 완료되던 문제 해결'], stack: 'React, TypeScript, Koa.js',
+  d: demo('seat', '현금을 넣었다가 취소하면', '현금을 넣고 취소해 보세요.', `<div class="bar">${seg('cash', '고치기 전', '고친 뒤')}</div><div class="pool"><div class="water"></div><div class="seats"></div></div><div class="bar"><button type="button" class="go" data-in>현금 넣기</button><button type="button" class="go line" data-out>취소</button></div><output></output>`),
+  s: shots([['resort-main.jpg', '이용권 선택과 장바구니'], ['resort-seat.jpg', '평상 배치도'], ['resort-locker.jpg', '사물함 배치도']]) }),
+S('therapy', { title: '테라피 키오스크', meta: '디벨로퍼그룹, 2022.11 ~ 2023.02. 프론트엔드, 백엔드 개발', points: ['강사와 고객의 예약을 연결하는 키오스크', '예약할 수 없는 시간 자동 비활성화', 'WebSocket 직원 호출과 결제 알림', '가상 키보드와 서명패드 구현'], stack: 'Vue.js, Express, MySQL, WebSocket',
+  d: demo('sign', '회원가입 서명패드', '직접 써 보세요.', `<div class="pad"><canvas aria-label="서명란" role="img"></canvas><span>서명</span></div><div class="bar"><button type="button" class="go" data-done>완료</button><button type="button" class="go line" data-undo>한 획 지우기</button></div><output></output>`),
+  s: shots([['therapy-book.jpg', '강사와 시간 선택'], ['therapy-key.jpg', '가상 키보드'], ['therapy-sign.jpg', '서명패드']]) }),
+S('momu', { meta: '디벨로퍼그룹, 2022.01 ~ 2022.04', points: ['실내골프 예약 앱을 Android와 iOS에 배포', 'Vue.js 화면을 React Native WebView로 감싸 앱으로 제공', '소셜 로그인과 위치 기반 매장 탐색 구현'], stack: 'React Native, Vue.js, Express', d: shots([['momu-home.jpg', '매장과 예약 내역'], ['momu-login.jpg', '소셜 로그인'], ['momu-address.jpg', '주소 검색']]) }),
+S('style', { meta: '디벨로퍼그룹, 2021.10 ~ 2022.11. 키오스크, 관리자, 서버 개발', points: ['키오스크 결제 결과를 자판기 모듈에 보내 상품 배출', 'Webpack을 Vite로 바꿔 빌드 속도 50% 개선', 'GitLab Runner와 AWS EC2로 자동 배포 구성'], stack: 'Vue.js, Express, AWS EC2', d: shots([['style-menu.jpg', '메뉴와 장바구니'], ['style-pay.jpg', '결제 수단 선택'], ['style-out.jpg', '상품 배출 진행']]) }),
+];
+const T = (id, text, stack, link = '', extra = '') => { const it = by[id]; return `<article class="tile" id="${id}"><canvas data-pack="${id}" aria-hidden="true"></canvas><div><h2 tabindex="-1">${it.label}</h2><p>${text}</p>${link}</div>${extra ? `<details><summary>화면 보기</summary>${extra}</details>` : ''}</article>`; };
+const L = (u, t) => `<a class="go" href="${u}">${t}</a>`;
+const tiles = [
+T('cltree', 'Claude Code와 나란히 쓰는 파일 트리', 'Rust', L('https://github.com/jsleemaster/cltree', 'GitHub'), `<button type="button" class="zoom">${img('cltree.png', 'Claude Code 옆에 파일 트리가 뜬 Cltree 화면')}</button>`),
+T('pangpang', '픽셀 캐릭터를 모으는 토스 미니앱', 'React, Workers', L('https://pangpang-box.vercel.app', '열기'), `<button type="button" class="zoom">${img('pangpang.jpg', '팡팡상자 첫 화면')}</button>`),
+T('drink', '물 마시기 챌린지, 토스 미니앱', 'React, Workers', L('https://minion.toss.im/nmqdGkN2', '토스에서 열기')),
+T('myeongdang', '사주 풀이 토스 미니앱', 'React'),
+T('halrae', '동전 던지기 토스 미니앱', 'React, D1', '<button type="button" class="go" data-flip>동전 던지기</button><output></output>'),
+T('wiki', '이력을 채팅으로 알려 주는 앱', 'React, Workers', L('https://jsleemaster.github.io/wiki/', '열기')),
+];
+const link = (i, more = '') => `<li><a href="#${i.id}"><i aria-hidden="true"><img src="pack-${i.id}.webp" alt="" width="400" height="400" loading="lazy"></i><strong>${i.label}</strong>${more}</a></li>`;
+const list = `<ul class="stars">${stars.map(id => link(by[id], `<span>${KEY[id]}</span>`)).join('')}</ul><div class="cols">${rows.map(r => `<div><h3>${r.name}<span>${r.term}</span></h3><ul>${items.filter(i => i.row === r.row && !i.star).map(i => link(i)).join('')}</ul></div>`).join('')}</div>`;
+const pos = h => { const id = h.match(/id="(\w+)"/)[1], n = stars.indexOf(id); return n < 0 ? 99 : n; };
+export const html = fs.readFileSync(new URL('./tpl.html', import.meta.url), 'utf8').replace('{{list}}', list).replace('{{cases}}', cases.sort((a, b) => pos(a) - pos(b)).join('\n')).replace('{{tiles}}', tiles.join('\n'));
